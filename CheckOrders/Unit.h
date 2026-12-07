@@ -77,8 +77,20 @@ typedef struct TUTItemInfo
 	CString  m_sName;
 	int		 m_nUTID;
 	eSkill	 m_nSkillID;
+	int		 m_nMinSkill;
+	t_cost	 m_cost;
 	t_item * m_infos;
-	TUTItemInfo(const char * pName,eSkill nSkillID=(eSkill)-1):m_sName(pName),m_nSkillID(nSkillID),m_nUTID(-1),m_infos(NULL){}
+
+	TUTItemInfo(const char * pName,eSkill nSkillID=(eSkill)-1,int nMinSkill=1)
+		:m_sName(pName),m_nUTID(-1),m_nSkillID(nSkillID),m_nMinSkill(nMinSkill),m_infos(NULL)
+	{
+		m_cost.set(0);
+	}
+
+	TUTItemInfo(const char * pName,eSkill nSkillID,int nMinSkill,const t_cost & cost)
+		:m_sName(pName),m_nUTID(-1),m_nSkillID(nSkillID),m_nMinSkill(nMinSkill),m_cost(cost),m_infos(NULL)
+	{}
+
 } TUTItemInfo;
 
 typedef TUTItemInfo TUTItemInfoTab[];
@@ -224,6 +236,8 @@ struct block;
 
 class CUnit : public CObject 
 {
+	friend class CRegion;
+
 public:
 	CUnit(CFaction *pFaction, eID nID, int nTempStatus, int xRegion, int yRegion, const char *sOrder, int nbPeople=0);
 	CUnit(block * crUnit, eID nID, CRegion * pRegion);
@@ -374,6 +388,7 @@ public:
 	BOOL IsCaptain() const;
 	BOOL IsOnShip(eID nID=ID_UNKNOWN) const;
 	BOOL IsInBuilding(eID nID=ID_UNKNOWN) const;
+	CBuilding * building() const { return m_pBuilding; }
 
 	BOOL isAllied() const;
 
@@ -439,6 +454,8 @@ public:
 
 	BOOL onReceiveBuildingControl(eID nBuildingID, BOOL bGiverChangedOfContainer, int nCost);
 	BOOL onReceiveShipControl(eID nShipID, BOOL bGiverEnteredSomewhereElse);
+
+	void setStarvingStatus(BOOL bStarving);
 
 	int finalSailingSkill();
 
@@ -628,6 +645,7 @@ private:
 	int nbHorses();
 	int nbTrollBelts();
 	int nbElvenHorses();
+	int nbFairyBoots();
 	int nbCarts();
 	int nbMagicBags();
 	int nbRingsQuickFingers();
@@ -711,6 +729,7 @@ private:
 	int m_nNbHorses;
 	int m_nNbTrollBelts;
 	int m_nNbElvenHorses;
+	int m_nNbFairyBoots;
 	int m_nNbCarts;
 	int m_nNbMagicBags;
 	int m_nNbRingsQuickFingers;

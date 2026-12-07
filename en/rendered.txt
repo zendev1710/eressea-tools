@@ -1,0 +1,27 @@
+# rendered.txt - fallback labels for generated CR messages
+# Format: CRMSG_<name>,<printf template>
+# The key matches the CheckOrders message keyword (see EchkMgr.h).
+# Placeholders are filled in the order used by the corresponding
+# *_msg_attr function in CheckOrders/Message.cpp.
+CRMSG_DONATESSILVER,%s donates %d silver to %s.
+CRMSG_GIVE,%s gives %d %s to %s.
+CRMSG_EARN,%s earns %d silver in %s.
+CRMSG_WALK,%s %s from %s to %s.
+CRMSG_RIDE,%s %s from %s to %s.
+CRMSG_TRANSPORT,%s transports %s from %s to %s.
+CRMSG_STUDY,%s studies %s in %s for %d silver.
+CRMSG_TEACH,%s teaches %s %s.
+CRMSG_TAUGHT,%s is taught %s by %s.
+CRMSG_RESEARCH,%s finds %s in %s.
+CRMSG_MAKEHERB,%s makes %d %s in %s.
+CRMSG_BUILD,%s builds %s to size %d.
+CRMSG_SAIL,%s sails from %s to %s.
+CRMSG_PRODUCE,%s produces %d %s in %s.
+CRMSG_PAY,%s pays for %s.
+CRMSG_PAYBUY,%s pays %d silver.
+CRMSG_BUY,%s buys %d %s.
+CRMSG_SELL,%s sells %d %s.
+CRMSG_PROMOTE,%s is promoted for %d silver.
+CRMSG_USES,%s uses %s.
+CRMSGOF_PRODUCE,%s produces %d of %d %s in %s.
+CRMSGOF_EARN,%s earns %d of %d silver in %s.

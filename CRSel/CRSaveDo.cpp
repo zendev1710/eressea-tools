@@ -383,44 +383,6 @@ block * regionWithName(CCR & cr, block * first, const char * pName)
 	return NULL;
 }
 
-BOOL removeBattles(BOOL bAllBattles)
-{
-	block *parent = NULL;
-	block *msgs = NULL;
-	block *battles = NULL;
-	block * factions = cr_in.factions();
-	block * f = factions;
-	int nbf=0;
-	while (f)
-	{
-		//msgs=cr_in.messages(f);
-		if (!cr_in.b_isFaction(f))
-			break;
-		battles=cr_in.battles(f);
-		if (battles) 
-			cr_in.onSave_remove(battles);
-		/*
-		block * bt = battles;
-		block * btn = NULL;
-		while (bt)
-		{
-			if (!cr_in.b_isBattle(bt))
-				break;
-			int nxb=0;
-			int nyb=0;
-			BOOL bChildren=FALSE;
-			BOOL bBrothers=FALSE;
-			btn = bt->next; 
-			if (bAllBattles)
-				cr_in.onSave_remove(bt,bBrothers,bChildren);
-			bt = btn;
-		}
-		*/
-		f = f->next;
-	}
-	return TRUE;
-}
-
 int checkSel(int argc, char *argv[]) {
 	int nextarg;
 	fERR=stdout;
@@ -516,7 +478,7 @@ int checkSel(int argc, char *argv[]) {
 	//	return errormsg("found regions number (%d) is not the number of the selections of the .sel file (%d in %s)",nbr,nNbSelectedRegionPositions,(LPCSTR)sSelFilename);
 
 	if (s_bRemoveBattles)
-		removeBattles(s_bRemoveAllBattles);
+		cr_in.removeBattles(s_bRemoveAllBattles);
 
 	if (nbr > 0)
 	{

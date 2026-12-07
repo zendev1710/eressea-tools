@@ -135,6 +135,9 @@
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <OutputFile>.\Release/CheckOrders.bsc</OutputFile>
     </Bscmake>
+    <PostBuildEvent>
+      <Command>if "$(Configuration)"=="Release" call "$(SolutionDir)scripts\publish_project.bat" "$(TargetPath)" "$(ProjectDir)" "C:\crtools"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Building.cpp" />

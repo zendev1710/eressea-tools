@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <ProjectGuid>{D23200AD-B861-4508-8DED-2FF8326A893A}</ProjectGuid>
+    <RootNamespace>CREval</RootNamespace>
+    <Keyword>MFCProj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v145</PlatformToolset>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v145</PlatformToolset>
+    <UseOfMfc>Static</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <_ProjectFileVersion>18.0.11821.91</_ProjectFileVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <OutDir>.\Debug\</OutDir>
+    <IntDir>.\Debug\</IntDir>
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>.\Release\</OutDir>
+    <IntDir>.\Release\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+    <GenerateManifest>false</GenerateManifest>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Midl>
+      <TypeLibraryName>.\Debug/CREval.tlb</TypeLibraryName>
+      <HeaderFileName />
+    </Midl>
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <AdditionalIncludeDirectories>..\CheckOrders;..\crtools;..\crhelpers;..\common;..\eressea;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>true</MinimalRebuild>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>.\Debug/CREval.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>.\Debug/</AssemblerListingLocation>
+      <ObjectFileName>.\Debug/</ObjectFileName>
+      <ProgramDataBaseFileName>.\Debug/</ProgramDataBaseFileName>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x040c</Culture>
+    </ResourceCompile>
+    <Link>
+      <OutputFile>.\Debug/CREval.exe</OutputFile>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <IgnoreSpecificDefaultLibraries>LIBCD;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <ProgramDatabaseFile>.\Debug/CREval.pdb</ProgramDatabaseFile>
+      <GenerateMapFile>true</GenerateMapFile>
+      <MapFileName>.\Debug/CREval.map</MapFileName>
+      <SubSystem>Console</SubSystem>
+      <TargetMachine>MachineX86</TargetMachine>
+    </Link>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\Debug/CREval.bsc</OutputFile>
+    </Bscmake>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Midl>
+      <TypeLibraryName>.\Release/CREval.tlb</TypeLibraryName>
+      <HeaderFileName />
+    </Midl>
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <AdditionalIncludeDirectories>..\CheckOrders;..\common;..\eressea;..\crtools;..\crhelpers;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <StringPooling>true</StringPooling>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>.\Release/CREval.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>.\Release/</AssemblerListingLocation>
+      <ObjectFileName>.\Release/</ObjectFileName>
+      <ProgramDataBaseFileName>.\Release/</ProgramDataBaseFileName>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x040c</Culture>
+    </ResourceCompile>
+    <Link>
+      <OutputFile>.\Release/CREval.exe</OutputFile>
+      <Version>2.0</Version>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <ProgramDatabaseFile>.\Release/CREval.pdb</ProgramDatabaseFile>
+      <SubSystem>Console</SubSystem>
+      <LargeAddressAware />
+      <TerminalServerAware />
+      <TargetMachine>MachineX86</TargetMachine>
+    </Link>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\Release/CREval.bsc</OutputFile>
+    </Bscmake>
+    <PostBuildEvent>
+      <Command>if "$(Configuration)"=="Release" call "$(ProjectDir)..\Scripts\publish_project.bat" "$(TargetPath)" "$(ProjectDir)" "C:\crtools"</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="CREval.cpp" />
+    <ClCompile Include="..\CheckOrders\Building.cpp" />
+    <ClCompile Include="..\CheckOrders\Buildings.cpp" />
+    <ClCompile Include="..\CheckOrders\CamouflagedFaction.cpp" />
+    <ClCompile Include="..\CheckOrders\Container.cpp" />
+    <ClCompile Include="..\CheckOrders\CRError.cpp" />
+    <ClCompile Include="..\CheckOrders\CRFileScanOrders.cpp" />
+    <ClCompile Include="..\CheckOrders\EchkMgr.cpp" />
+    <ClCompile Include="..\CheckOrders\Faction.cpp" />
+    <ClCompile Include="..\CheckOrders\Factions.cpp" />
+    <ClCompile Include="..\CheckOrders\Message.cpp" />
+    <ClCompile Include="..\CheckOrders\Messages.cpp" />
+    <ClCompile Include="..\CheckOrders\MyEcheck.cpp" />
+    <ClCompile Include="..\CheckOrders\MyEresseaCR.cpp" />
+    <ClCompile Include="..\CheckOrders\Order.cpp" />
+    <ClCompile Include="..\CheckOrders\Orders.cpp" />
+    <ClCompile Include="..\CheckOrders\OrdersFile.cpp" />
+    <ClCompile Include="..\CheckOrders\Race.cpp" />
+    <ClCompile Include="..\CheckOrders\Races.cpp" />
+    <ClCompile Include="..\CheckOrders\Region.cpp" />
+    <ClCompile Include="..\CheckOrders\Regions.cpp" />
+    <ClCompile Include="..\CheckOrders\Road.cpp" />
+    <ClCompile Include="..\CheckOrders\Roads.cpp" />
+    <ClCompile Include="..\CheckOrders\Ship.cpp" />
+    <ClCompile Include="..\CheckOrders\Ships.cpp" />
+    <ClCompile Include="..\CheckOrders\Spells.cpp" />
+    <ClCompile Include="..\CheckOrders\StdAfx.cpp">
+      <PrecompiledHeader>Create</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\Token.cpp" />
+    <ClCompile Include="..\CheckOrders\Unit.cpp" />
+    <ClCompile Include="..\CheckOrders\Units.cpp" />
+    <ClCompile Include="..\CheckOrders\Warning.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="CREval.h" />
+    <ClInclude Include="..\CheckOrders\Building.h" />
+    <ClInclude Include="..\CheckOrders\Buildings.h" />
+    <ClInclude Include="..\CheckOrders\CamouflagedFaction.h" />
+    <ClInclude Include="..\CheckOrders\CheckOrders.h" />
+    <ClInclude Include="..\CheckOrders\Container.h" />
+    <ClInclude Include="..\CheckOrders\CRError.h" />
+    <ClInclude Include="..\CheckOrders\CRFileScanOrders.h" />
+    <ClInclude Include="..\CheckOrders\EcheckTypes.h" />
+    <ClInclude Include="..\CheckOrders\EchkMgr.h" />
+    <ClInclude Include="..\CheckOrders\Faction.h" />
+    <ClInclude Include="..\CheckOrders\Factions.h" />
+    <ClInclude Include="..\CheckOrders\kToTrace.h" />
+    <ClInclude Include="..\CheckOrders\Message.h" />
+    <ClInclude Include="..\CheckOrders\Messages.h" />
+    <ClInclude Include="..\CheckOrders\MyEresseaCR.h" />
+    <ClInclude Include="..\CheckOrders\Order.h" />
+    <ClInclude Include="..\CheckOrders\Orders.h" />
+    <ClInclude Include="..\CheckOrders\OrdersFile.h" />
+    <ClInclude Include="..\CheckOrders\Race.h" />
+    <ClInclude Include="..\CheckOrders\Races.h" />
+    <ClInclude Include="..\CheckOrders\Region.h" />
+    <ClInclude Include="..\CheckOrders\Regions.h" />
+    <ClInclude Include="..\CheckOrders\Resource.h" />
+    <ClInclude Include="..\CheckOrders\Road.h" />
+    <ClInclude Include="..\CheckOrders\Roads.h" />
+    <ClInclude Include="..\CheckOrders\Ship.h" />
+    <ClInclude Include="..\CheckOrders\Ships.h" />
+    <ClInclude Include="..\CheckOrders\Spells.h" />
+    <ClInclude Include="..\CheckOrders\StdAfx.h" />
+    <ClInclude Include="..\CheckOrders\Token.h" />
+    <ClInclude Include="..\CheckOrders\Unit.h" />
+    <ClInclude Include="..\CheckOrders\Units.h" />
+    <ClInclude Include="..\CheckOrders\Warning.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CRHelpers\CRHelpers.vcxproj">
+      <Project>{59034544-89c4-4729-a3d9-607222d3107d}</Project>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+    <ProjectReference Include="..\CRTools\CRTools.vcxproj">
+      <Project>{1dc27cd1-da48-4e4b-bb93-de1fd4d8b185}</Project>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

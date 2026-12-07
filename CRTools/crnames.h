@@ -2,6 +2,7 @@
 #define _CRNAMES_H
 
 #define DE_UNIT				"EINHEIT"
+#define DE_OLDUNIT			"ALTEINHEIT"
 #define DE_REGION			"REGION"
 #define DE_TRANSLATION		"TRANSLATION"
 #define DE_BORDER			"GRENZE"
@@ -59,6 +60,7 @@
 #define EN_FLAMING_SWORD				"flaming sword"
 #define EN_MAGIC_BAG					"magic bag"
 #define EN_RING_OF_QUICK_FINGERS		"ring of quick fingers"
+#define EN_FAIRY_BOOTS					"fairy boots"
 
 #define DE_DEMON					"DÃ¤monen" // "Dämonen"
 
@@ -509,12 +511,6 @@
 #define CR_CHAINMAIL					DE_CHAINMAIL
 #define CR_RUSTYCHAINMAIL				DE_RUSTYCHAINMAIL
 #define CR_PLATEMAIL					DE_PLATEMAIL
-
-/*#define CR_			""
-#define CR_			""
-#define CR_			""
-#define CR_			""
-#define CR_			""*/
 
 //////////
 

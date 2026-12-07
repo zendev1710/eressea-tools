@@ -144,7 +144,7 @@ read_hierarchy(FILE * F, blocktype **rootp)
           while (unique && !_stricmp(unique->name, zunique)) {
             unique=unique->parent;
           }
-          if (unique==NULL) 
+          if (unique==NULL)
 			  return -1;
         } else if (fp) {
           *fp=0;

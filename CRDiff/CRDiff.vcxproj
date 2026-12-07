@@ -92,6 +92,9 @@
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <OutputFile>.\Release/CRDiff.bsc</OutputFile>
     </Bscmake>
+    <PostBuildEvent>
+      <Command>if "$(Configuration)"=="Release" call "$(SolutionDir)scripts\publish_project.bat" "$(TargetPath)" "$(ProjectDir)" "C:\crtools"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <Midl>

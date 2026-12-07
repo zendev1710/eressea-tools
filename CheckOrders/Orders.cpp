@@ -22,7 +22,7 @@ COrders::~COrders()
 	RemoveAll();
 }
 
-BOOL COrders::insert(CString sOrder, K_Order cmd)
+BOOL COrders::insert(CString sOrder, K_Order cmd, int sourceLine)
 {
 	COrder * b = NULL;
 	POSITION posPrev = NULL;
@@ -32,10 +32,10 @@ BOOL COrders::insert(CString sOrder, K_Order cmd)
 		b = GetNext(pos);
 		if (cmd < b->cmd())
 		{
-			InsertBefore(posPrev,new COrder(sOrder,cmd));
+			InsertBefore(posPrev,new COrder(sOrder,cmd,sourceLine));
 			return TRUE;
 		}
 	}
-	AddTail(new COrder(sOrder,cmd));
+	AddTail(new COrder(sOrder,cmd,sourceLine));
 	return TRUE;
 }

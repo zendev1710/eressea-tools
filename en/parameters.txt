@@ -1,0 +1,45 @@
+######################  params.txt   ECheck V4 and above  ###################
+# This file contains the list of parameters ECheck understands.
+#
+# You can obtain the list of parameters using "echeck -hp"
+#
+# Comments start with a #; empty lines are allowed.
+#############################################################################
+
+ALL,    All
+EACH, Each
+PEASANTS, Peasants
+CASTLE,   Castle
+BUILDING, Building
+UNIT,   Unit
+FLEE,   Flee
+REAR,   Rear
+FRONT,    Front
+AGGRESSIVE, aggressive
+DEFENSIVE,  defensive
+CONTROL,  Control
+HERBS,    Herbs
+TREES,  Trees
+NOT,    Not
+FACTION,  Faction
+PERSON,   Men
+REGION,   Region
+SHIP,   Ship
+SILVER,   Silver
+ROAD,   Road
+TEMP,   Temporary
+PRIVATE,  Private
+FIGHT,    Combat
+OBSERVE,  Perception
+GIVE,   Give
+GUARD,    Guard
+FACTIONSTEALTH, factionstealth
+WARN,   Warning
+LEVEL,    Level
+HORSES,   Horses
+FOREIGN,  foreign
+NUMBER,   Number
+
+BEFORE, before
+AFTER, after
+AUTO, auto

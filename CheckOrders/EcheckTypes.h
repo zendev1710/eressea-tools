@@ -345,6 +345,7 @@ typedef struct _item {
 	t_cost cost; // for producing item
 
 	void parseWeight(const char *p){
+		if (!p) { weight_k=0; return; }	// ECheck V4 items.txt has only 2 fields
 		if (strchr(p,'.'))
 			weight_k=(int)(myatof(p)*LBS_RATIOF+0.5);
 		else

@@ -175,6 +175,11 @@ public:
 	BOOL removeFaction(block * f);
 	BOOL removeFaction(int nPlayerID);
 
+	// Remove BATTLE blocks (e.g. previous-turn battles) before saving.
+	// bAllBattles=FALSE removes only the first battle per faction;
+	// bAllBattles=TRUE removes every battle block.
+	BOOL removeBattles(BOOL bAllBattles=TRUE);
+
 	BOOL reg_i(eRegionFeature n, block *b, int & nb);
 	BOOL reg_s(eRegionFeature n, block *b, CString & s);
 

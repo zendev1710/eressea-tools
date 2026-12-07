@@ -99,7 +99,6 @@ void CRegions::ResetSilver() const
 	while (pos)	GetNext(pos)->ResetSilver();	
 }
 
-
 CRegion * CRegions::FromName(const char * name) 
 {
 	CRegion *r=NULL;

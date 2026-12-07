@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{6C0E1A51-7B2D-4C3A-9D4E-2A8F5B1C7E90}</UniqueIdentifier>
+      <Extensions>cpp;c;cxx;rc;def;r;odl;idl;hpj;bat</Extensions>
+    </Filter>
+    <Filter Include="Source Files\CheckOrders Sources">
+      <UniqueIdentifier>{C4B2E8D1-3A6F-4B7C-8E5D-1F9A0C2B6D34}</UniqueIdentifier>
+      <Extensions>*.cpp</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{9E4A2C61-5D8B-4F0A-B3C7-6A1E9D2F8B54}</UniqueIdentifier>
+      <Extensions>h;hpp;hxx;hm;inl</Extensions>
+    </Filter>
+    <Filter Include="Header Files\CheckOrders Headers">
+      <UniqueIdentifier>{2F7D1B95-8C3E-4A6B-9D0F-5E8C2A7B4D13}</UniqueIdentifier>
+      <Extensions>*.h</Extensions>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="CREval.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\Building.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\Buildings.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\CamouflagedFaction.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\Container.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\CRError.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\CRFileScanOrders.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\EchkMgr.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\Faction.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\Factions.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\Message.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\Messages.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\MyEcheck.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\MyEresseaCR.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\Order.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\Orders.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\OrdersFile.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\Race.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\Races.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\Region.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\Regions.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\Road.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\Roads.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\Ship.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\Ships.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\Spells.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\StdAfx.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\Token.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\Unit.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\Units.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CheckOrders\Warning.cpp">
+      <Filter>Source Files\CheckOrders Sources</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="CREval.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\Building.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\Buildings.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\CamouflagedFaction.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\CheckOrders.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\Container.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\CRError.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\CRFileScanOrders.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\EcheckTypes.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\EchkMgr.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\Faction.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\Factions.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\kToTrace.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\Message.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\Messages.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\MyEresseaCR.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\Order.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\Orders.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\OrdersFile.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\Race.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\Races.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\Region.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\Regions.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\Resource.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\Road.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\Roads.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\Ship.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\Ships.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\Spells.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\StdAfx.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\Token.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\Unit.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\Units.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CheckOrders\Warning.h">
+      <Filter>Header Files\CheckOrders Headers</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

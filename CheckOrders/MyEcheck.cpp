@@ -45,7 +45,7 @@ static char THIS_FILE[] = __FILE__;
  *  based on:
  *
  * Atlantis v1.0  13 September 1993 Copyright 1993 by Russell Wallace
- * Atlantis v1.7                    Copyright 1996 by Alex Schröder
+ * Atlantis v1.7                    Copyright 1996 by Alex Schrï¿½der
  *
  * This program is freeware. It may not be sold or used commercially.
  * Please send any changes or bugfixes to the authors.
@@ -62,12 +62,12 @@ static CCRFileScanOrders sCRFile;
 CMyEresseaCR & cr() { return sCRFile.cr();}
 
 void initSettings()
-{	
+{
 	s_settings.m_errs.m_bRegionName = FALSE;
 	s_settings.m_errs.m_bRegionLocation = FALSE;
 	s_settings.m_errs.m_bUnitName = FALSE;
 	s_settings.m_errs.m_bUnitID = TRUE;
-	
+
 	s_settings.m_stats.m_bRegions = TRUE;
 	s_settings.m_stats.m_bBuildings = TRUE;
 	s_settings.m_stats.m_bShips = TRUE;
@@ -75,9 +75,9 @@ void initSettings()
 
 	s_settings.m_stats.m_bTeachings = FALSE;
 	s_settings.m_stats.m_bMoves = FALSE;
-} 
+}
 
-inline int my_isspace(int c) { 
+inline int my_isspace(int c) {
 	return iswspace(c);
 	//return isspace(c);
 }
@@ -100,9 +100,9 @@ CString validFilename(const char *ps)
 char
 a_tolower(char c) {
 	switch (c) {
-		case 'Ä': return 'ä';
-		case 'Ö': return 'ö';
-		case 'Ü': return 'ü';
+		case '\xC4': return '\xE4';
+		case '\xD6': return '\xF6';
+		case '\xDC': return '\xFC';
 		default: return (char) tolower(c);
 	}
 }
@@ -171,7 +171,7 @@ static char *Keys[UT_MAX]={
 	"HELP",
 };
 
-// Ces choses doivent être chargées, afin qu'il réussisse effectivement
+// Ces choses doivent ï¿½tre chargï¿½es, afin qu'il rï¿½ussisse effectivement
 #define HAS_PARAM				0x01
 #define HAS_ITEM				0x02
 #define HAS_SKILL				0x04
@@ -203,7 +203,7 @@ const t_ech_file ECheck_Files_EN[]={
 	{ "directs.txt", UT_DIRECTION },
 	{ "translations.txt", UT_TRANSLATION },
 
-	// le fichier générique, peut tout contenir, avec une reconnaissance des KEYWORD
+	// le fichier gï¿½nï¿½rique, peut tout contenir, avec une reconnaissance des KEYWORD
 	{ "tokens.txt", -1 }
 };
 
@@ -230,7 +230,7 @@ const t_ech_file ECheck_Files_DE[]={
 	{ "directions.txt", UT_DIRECTION },
 	{ "directs.txt", UT_DIRECTION },
 
-	// le fichier générique, peut tout contenir, avec une reconnaissance des KEYWORD
+	// le fichier gï¿½nï¿½rique, peut tout contenir, avec une reconnaissance des KEYWORD
 	{ "tokens.txt", -1 }
 };
 */
@@ -278,7 +278,7 @@ const t_ech_file ECheck_Files[]={
 	{ "directs.txt", UT_DIRECTION },
 	{ "translations.txt", UT_TRANSLATION },
 
-	// le fichier générique, peut tout contenir, avec une reconnaissance des KEYWORD
+	// le fichier gï¿½nï¿½rique, peut tout contenir, avec une reconnaissance des KEYWORD
 	{ "tokens.txt", -1 }
 };
 */
@@ -399,6 +399,8 @@ CString sExtraOrdersFilename("");
 CString sHierarchyFilename("");
 CString sCRFilename("");
 CString sCROutFilename("");
+CString sReportFilename("");			// -O report file; opened after option parsing in eval mode
+BOOL s_bReportFileSpecified = FALSE;
 
 CString sMagellanFoldername("");
 //CString sLangFoldername(".");
@@ -411,13 +413,13 @@ int filesread=0;
 char echo_it=0,						// option: echo input lines 
  no_comment=-3,						// No information in [ ] behind UNIT
  show_warnings=4,						// option: print warnings (levels)
- warnings_cl=0,						// -w donné sur la ligne de commande
+ warnings_cl=0,						// -w donnï¿½ sur la ligne de commande
  warn_off=0,							// ECHECK NOWARN
  use_stderr=0,						// option: use stderr for errors etc
  brief=0,									// option: don't list errors
  ignore_NameMe=0,					// option: ignore name ME comments ;;
  piping=0,								// option: wird output als pipe-input using? 
- lohn=10,									// Salaire pour travail - placer par région
+ lohn=10,									// Salaire pour travail - placer par rï¿½gion
  silberpool=0,					// option: Silberpool-Administration
  line_start=0,						// option: Commencement du compte de ligne
  noship=0,
@@ -440,6 +442,7 @@ int error_count=0,				// counter: errors
 BOOL s_bUseCROnly = FALSE;
 BOOL s_bOutputCR = FALSE;
 BOOL s_bSaveAsMinimalAlso = FALSE;
+BOOL s_bEvalMode = FALSE;		// CREval: apply the checked orders and save the next turn
 
 int g_nRecruitCost=RECRUIT_COST_DEFAULT;
 
@@ -503,7 +506,12 @@ static const char *Params[MAXPARAMS]={
 	"DEFENSIVE",
 	"NUMBER",
 	"LOCALE",
-	"EACH"
+	"EACH",
+	"TREES",
+	"BEFORE",
+	"AFTER",
+	"ALLIANCE",
+	"AUTO"
 };
 
 t_params *parameters=NULL;
@@ -583,6 +591,7 @@ static char *Errors[MAX_ERRORS] = {
 	"CHECKYOURORDERS",
 	"COMBATSPELLSET",
 	"DELIVERYTO",
+	"DESTROYNOSTREET",
 	"DIRECTION",
 	"DISCOVERED",
 	"DOESNTCARRY",
@@ -591,6 +600,7 @@ static char *Errors[MAX_ERRORS] = {
 	"ENDWITHOUTTEMP",
 	"ERRORCOORDINATES",
 	"ERRORHELP",
+	"ERRORINLINE",
 	"ERRORLEVELPARAMETERS",
 	"ERRORNAMEFOREIGN",
 	"ERROROPINION",
@@ -598,6 +608,7 @@ static char *Errors[MAX_ERRORS] = {
 	"ERRORREGIONPARAMETER",
 	"ERRORSPELLSYNTAX",
 	"ERRORSURVEY",
+	"FACTION",
 	"FACTION0USED",
 	"FACTIONINVALID",
 	"FACTIONMISSING",
@@ -615,6 +626,8 @@ static char *Errors[MAX_ERRORS] = {
 	"ISNOTCOMBATSPELL",
 	"ITEM",
 	"LINETOOLONG",
+	"LOCALEMISMATCH",
+	"LONGCOMBATNOLONGORDER",
 	"LONGORDERMISSING",
 	"MAGIC",
 	"MISSINGFILES",
@@ -625,6 +638,7 @@ static char *Errors[MAX_ERRORS] = {
 	"MISSFILEDIR",
 	"MISSFILEMSG",
 	"MISSINGQUOTES",
+	"MISSINGSTART",
 	"MISSINGDISGUISEPARAMETERS",
 	"MISSINGEND",
 	"MISSINGFACTIONNUMBER",
@@ -643,12 +657,14 @@ static char *Errors[MAX_ERRORS] = {
 	"NOLUXURY",
 	"NORMALUNITSONLY",
 	"NOSEND",
+	"NOSPACEHERE",
 	"NOTEMPNUMBER",
 	"NOTEXECUTED",
 	"NOTEXT",
 	"NOTFOUND",
 	"NTOOBIG",
 	"NUMBER0SENSELESS",
+	"NUMBEREXPECTED",
 	"NUMBERNOTPOSSIBLE",
 	"NUMCASTLEMISSING",
 	"NUMLUXURIESMISSING",
@@ -685,9 +701,12 @@ static char *Errors[MAX_ERRORS] = {
 	"TEACHWHO",
 	"TEMPHASNTPERSONS",
 	"TEMPNOTTEMP",
+	"TEMPUNITSCANTGIVE",
 	"TEMPUNITSCANTRESERVE",
 	"TEXTTOOLONG",
 	"THERE",
+	"TOOMANYPARAMETERS",
+	"UNIT",
 	"UNIT0NOTPOSSIBLE",
 	"UNIT0USED",
 	"UNITALREADYHAS",
@@ -732,6 +751,7 @@ static char *Errors[MAX_ERRORS] = {
 	"USINGUNITINSTEAD",
 	"WARNINGS",
 	"WARNINGLEVEL",
+	"WARNINGLINE",
 	"WAS",
 	"WERE",
 	"WRONGFACTIONNUMBER",
@@ -809,7 +829,7 @@ static char *Errors[MAX_ERRORS] = {
 	"SHIPMOVESTOOFAR",
 	"SHIPMEETLAND",
 	"ENTERWHAT",
-	"RECRUITMUSTLEARN",
+	"RECRUITMUSTLEARNORMOVEORWORK",
 	"UNKNOWNUNIT",
 	"CANNOTGIVECONTROL",
 	"SHIPNOCAPTAIN",
@@ -926,8 +946,10 @@ CUnits sUnitsList;
 CFactions sFactionsList;
 CFaction *	sCurrentFaction = NULL;
 
-CUnit *order_unit = NULL;		// L'unité qui est droite
-CUnit *mother_unit = NULL;		// L'unité qui fait MAKE TEMP
+CString sDiagnosticOrder;
+int sDiagnosticLine = 0;
+CUnit *order_unit = NULL;		// L'unitï¿½ qui est droite
+CUnit *mother_unit = NULL;		// L'unitï¿½ qui fait MAKE TEMP
 
 CRegions sRegionsList;
 CMessages sMessagesList;
@@ -1435,7 +1457,7 @@ void readconfig(char *s)
 	config=cf;
 }
 
-void readskill(char *s) {		// parsed einen String après Skill
+void readskill(char *s) {		// parsed einen String aprï¿½s Skill
 	char *x;
 	t_skills *sk;
 
@@ -1590,14 +1612,34 @@ int readkeyword(const char *s)
 	if (nSep==sLine.GetLength()-1) return 0; // nothing after ,
 	CString sk = sLine.Left(nSep).Trim();
 	int i=COrder::findKeyword(sk);
-	if (i==-1) return 0; // unknown keyword
+	if (i==-1 && sk.CompareNoCase("LEARN")==0)
+		i=COrder::findKeyword("STUDY");
+	if (i==-1) return 1; // unknown keyword in data file: ignore the line, do not drop the whole file
 	CString st = sLine.Mid(nSep+1).Trim();
 	if (st.IsEmpty()) return 0; // only ignored characters (' '...) after ','
+	// The report stores canonical command names (e.g. ENTERTAIN), whereas
+	// commands.txt often lists only the localized display form (Entertain).
+	// Register both forms with the same command id so confirmed CR orders parse.
 	t_keyword *k=(t_keyword*)cmalloc(sizeof(t_keyword));
 	k->name=_strdup(st);
 	k->keyword=i;
 	k->m_pNext=keywords;
 	keywords=k;
+	if (sk.CompareNoCase(st)!=0) {
+		k=(t_keyword*)cmalloc(sizeof(t_keyword));
+		k->name=_strdup(sk);
+		k->keyword=i;
+		k->m_pNext=keywords;
+		keywords=k;
+	}
+	// Modern reports use LEARN; older ECheck data calls the same order STUDY.
+	if (sk.CompareNoCase("STUDY")==0) {
+		k=(t_keyword*)cmalloc(sizeof(t_keyword));
+		k->name=_strdup("LEARN");
+		k->keyword=i;
+		k->m_pNext=keywords;
+		keywords=k;
+	}
 	return 1;
 }
 
@@ -1755,9 +1797,21 @@ int readerror(char *s) {
 	if (!x)
 		return 0;
 	*x=0;
+	// ignore trailing blanks before the comma
+	{
+		char *e = s + strlen(s);
+		while (e > s && (e[-1] == ' ' || e[-1] == '\t')) *--e = 0;
+	}
 	i=findstr(Errors, s, MAX_ERRORS);
+	if (i>=0 && _strcmpi(Errors[i], s))
+		i=-1;	// prefix matched only, not an exact keyword
 	if (i<0)
-		return 0;
+	{
+		// The message file may be newer than this build: skip unknown
+		// keywords instead of dropping the rest of the file.
+		ERTRACE("unknown message keyword '%s'", s);
+		return 1;
+	}
 	x++;
 	while (my_isspace(*x)) x++;
 	if (!(*x) || *x=='\n')
@@ -1779,6 +1833,56 @@ int readerror(char *s) {
 	s_errorMsgs[i]=_strdup(s);
 	filesread|=HAS_MESSAGES;
 	return 1;
+}
+
+
+// Fallback labels for generated CR messages. `rendered.txt` is a plain
+// "CRMSG_<name>,<format>" file stored next to messages.txt; the format uses
+// the usual printf placeholders (%s, %d) in the order used by the
+// corresponding _msg_attr function. It is only consulted when messages.txt
+// has no template for that keyword (i.e. when _msg() returns the keyword).
+static char * s_renderedTemplates[MAX_ERRORS] = { 0 };
+static BOOL s_bRenderedTemplatesLoaded = FALSE;
+
+const char * renderedTemplateText(int nErrorNum) {
+	int i;
+	FILE *F;
+	char buf[MAXLINE];
+	char *s, *x, *e;
+
+	if (!s_bRenderedTemplatesLoaded) {
+		s_bRenderedTemplatesLoaded = TRUE;
+		F = path_fopen(path, "rendered.txt", "r");
+		if (F) {
+			while (fgets(buf, MAXLINE, F)) {
+				s = buf;
+				while (*s==' ' || *s=='\t') s++;
+				if (*s=='#' || *s=='\n' || *s=='\r' || !*s)
+					continue;	// comment or blank line
+				x = strchr(s, ',');
+				if (!x)
+					continue;	// not a key,value line
+				*x = 0;
+				e = s + strlen(s);	// trim blanks before the comma
+				while (e > s && (e[-1]==' ' || e[-1]=='\t')) *--e = 0;
+				x++;
+				while (*x==' ' || *x=='\t') x++;
+				e = x + strlen(x);	// trim trailing newline
+				while (e > x && (e[-1]=='\n' || e[-1]=='\r')) *--e = 0;
+				for (i=0; i<MAX_ERRORS; i++) {
+					if (_stricmp(Errors[i], s)==0) {
+						free(s_renderedTemplates[i]);
+						s_renderedTemplates[i] = _strdup(x);
+						break;
+					}
+				}
+			}
+			fclose(F);
+		}
+	}
+	if (nErrorNum<0 || nErrorNum>=MAX_ERRORS)
+		return NULL;
+	return s_renderedTemplates[nErrorNum];
 }
 
 
@@ -1961,13 +2065,13 @@ BOOL readafile(const char *fn, int typ) {
 	for (line=1;;line++) {
 		do {
 			s=fgets(lorder_buf, MAXLINE, F);
-		} while (!feof(F) && s && (*s=='#' || *s=='\n'));	// Leer- und Kommentarzeilen überlesen
+		} while (!feof(F) && s && (*s=='#' || *s=='\n'));	// Leer- und Kommentarzeilen ï¿½berlesen
 		if (feof(F) || !s) {
 			fclose(F);
 			return FALSE;
 		}
 		x=strchr(s,'\n');
-		if (x) *x=0;	// \n am Zeilenende löschen
+		if (x) *x=0;	// \n am Zeilenende lï¿½schen
 		ok=parseLineFromFile(s, typ);
 		if (!ok)
 		{
@@ -2036,9 +2140,7 @@ BOOL errvalist(int nLevel, int nErrorNum, const char *pzPrefixFormat, va_list ar
 		if (CCRErrors::s_bBasicErrors==1)
 			return FALSE;
 	}
-	const char *order=NULL;
-	if (nErrorNum!=LONGORDERMISSING) 
-		order = sCurrentFile->buffer();
+	const char *order = !sDiagnosticOrder.IsEmpty() ? (LPCSTR)sDiagnosticOrder : NULL;
 	char bDo=!brief;
 	BOOL bWarning=FALSE;
 	if (nLevel > 0) { 
@@ -2054,7 +2156,16 @@ BOOL errvalist(int nLevel, int nErrorNum, const char *pzPrefixFormat, va_list ar
 	{
 		CString pzFormat(pzPrefixFormat);
 		pzFormat+=(LPCSTR)s_errorMsgs[nErrorNum];
-		addError(order, nLevel, nErrorNum, _asError(_valistToString(pzFormat,argList)));
+		CString sErrorText = _valistToString(pzFormat,argList);
+		CString sSourceContext;
+		if (order && *order)
+			sSourceContext += CString(" [order: ") + order + "]";
+		if (sDiagnosticLine > 0) {
+			CString line;
+			line.Format(" [CR line: %d]", sDiagnosticLine);
+			sSourceContext += line;
+		}
+		addError(order, nLevel, nErrorNum, _asError(sErrorText + sSourceContext));
 	}
 	return FALSE;
 }
@@ -2369,7 +2480,7 @@ BOOL long_order() {
 		if ((i==K_FOLLOW && this_command!=K_FOLLOW) || (i!=K_FOLLOW && this_command==K_FOLLOW))
 			return TRUE;		//CONSEQUENCE is only trigger
 
-		return order_unit->_warning(UNITALREADYHASLONGORDERS, 1, 0, order_unit->longOrder());
+		return order_unit->_warning(UNITALREADYHASLONGORDERS, 1, order_unit->outputName(), 0, order_unit->longOrder());
 	}
 	return order_unit->setLongOrder(sCurrentFile->buffer());
 }
@@ -2459,7 +2570,7 @@ int getaunit(int type, CUnit **cmdUnit) {
 			break;
 	}
 
-	if (type==42) {	//Seulement essai, si une unité vient, parce que c'est une erreur
+	if (type==42) {	//Seulement essai, si une unitï¿½ vient, parce que c'est une erreur
 		if (i)
 			return 42;
 		return GETAUNIT_FAILURE;
@@ -2501,10 +2612,10 @@ void checkemail() {
 }
 
 
-// Contrôle sur un ordre long, etc.. - aus ACheck.c 4.1
+// Contrï¿½le sur un ordre long, etc.. - aus ACheck.c 4.1
 
 void end_unit_orders() {
-	if (!order_unit) // Pour le premier ordre de la première unité.
+	if (!order_unit) // Pour le premier ordre de la premiï¿½re unitï¿½.
 		return;
 
 	order_unit->OnOrdersEnded();
@@ -2543,7 +2654,7 @@ void orders_for_unit(int i, CUnit *u, BOOL bIgnoreOrders) {
 	}
 	k++;
 	while (!atoi(k)) {	// Ici, une est [ dans le nom
-						// 0 n'est pas des personnes dans la présentation de train
+						// 0 n'est pas des personnes dans la prï¿½sentation de train
 		k=strchr(k,'[');
 		if (!k) {
 			Warning(CANTHANDLEPERSONCOMMENT,4);
@@ -2570,7 +2681,7 @@ void orders_for_unit(int i, CUnit *u, BOOL bIgnoreOrders) {
 	if (bIgnoreOrders)
 		return ;
 
-	while (isdigit(*j)) j++;	// derrière le nombre
+	while (isdigit(*j)) j++;	// derriï¿½re le nombre
 
 	k=j;
 	if (k) j=strchr(k,',');
@@ -2578,7 +2689,7 @@ void orders_for_unit(int i, CUnit *u, BOOL bIgnoreOrders) {
 
 	if (j) {
 		j++;
-		if (j<e && *j=='U') {	// Un bâtiment doit entretenir
+		if (j<e && *j=='U') {	// Un bï¿½timent doit entretenir
 			j++;
 			if (isdigit(*j)) {
 				u->setIsInBuilding(ID_UNKNOWN,atoi(j));
@@ -2586,9 +2697,9 @@ void orders_for_unit(int i, CUnit *u, BOOL bIgnoreOrders) {
 			}
 		}
 
-		if (j<e && *j=='I') {	// I comme une illusion, aussi Untote - justement tout ce qui mange nix et ne nécessite pas de long ordre
+		if (j<e && *j=='I') {	// I comme une illusion, aussi Untote - justement tout ce qui mange nix et ne nï¿½cessite pas de long ordre
 			u->SetAliveStatus(ALIVE_ILLUSION);
-			j+=2; // derrière le I et le signe
+			j+=2; // derriï¿½re le I et le signe
 		}
 		if (j<e && *j=='s') {	// est sur un navire
 			j++;
@@ -2807,7 +2918,7 @@ int getaspell(const char *s, char spell_typ, CUnit *u, int reallycast) {
 
 void checkmake() {
 	int i;
-	int nAmount = -1;
+	int nAmount = VALUE_NOTSPECIFIED;
 	int nTempID = -1;
 	int nDirectionID = -1;
 	int nBuildingID = -1;
@@ -2923,7 +3034,7 @@ void checkmake() {
 	}
 
 	//TODO: MAKE <id> : possible? 
-	// On peut utiliser MAKE sans paramètres, si on est dans un château ou un navire.  
+	// On peut utiliser MAKE sans paramï¿½tres, si on est dans un chï¿½teau ou un navire.  
 	if (!s.IsEmpty())
 		bOK = order_unit->_error(CANTMAKETHAT);
 	if (long_order() && bOK)
@@ -3153,6 +3264,7 @@ BOOL missingQuotes(const CString & ss)
 }
 
 void checkanorder(const char *Orders) {
+	CDiagnosticOrderScope diagnosticOrder(Orders, sCurrentFile ? sCurrentFile->sourceLine() : 0);
 	int x;
 	const char *s;
 	t_skills *sk;
@@ -3433,14 +3545,14 @@ void checkanorder(const char *Orders) {
 			//scat(printkeyword(K_FORGET));
 			sk=getskill();
 			if (!sk)
-				order_unit->_error(UNRECOGNIZEDSKILL);
+				order_unit->_error(UNRECOGNIZEDSKILL,s);
 			break;
 
 		case K_LEARN:
 			//scat(printkeyword(K_LEARN));
 			sk=getskill();
 			if (!sk)
-				order_unit->_error(UNRECOGNIZEDSKILL);
+				order_unit->_error(UNRECOGNIZEDSKILL,s);
 			else {
 				//Scat(sk->name);
 				if (strcasecmp(sk->name,_msg(MAGIC))==0)
@@ -3686,7 +3798,9 @@ void checkanorder(const char *Orders) {
 			//if (*s)	{Scat(s);}
 			break;
 
-		default: if (order_unit) order_unit->_error(UNRECOGNIZEDORDER); else Error(UNRECOGNIZEDORDER);
+		default:
+			if (order_unit) order_unit->_error(UNRECOGNIZEDORDER); else Error(UNRECOGNIZEDORDER);
+			break;
 	}
 	if (does_default != 1) {
 		porder();
@@ -3745,6 +3859,8 @@ BOOL readaunit(const TCRUnit * unitInfos) {
 		//ERTRACE("%s...",pBuffer);
 
 		if (igetkeyword(pBuffer)==-1) {
+			// Lines from the confirmed CR are orders, not structural markers.
+			// Do not classify a normal order as a structural transition here.
 			if (pBuffer[0]==';') {
 				check_comment();
 				continue;
@@ -3762,7 +3878,11 @@ BOOL readaunit(const TCRUnit * unitInfos) {
 			}
 		}
 		if (pBuffer[0] && !bIgnoreOrders)
+		{
+			// fprintf(stderr, "[ORDER] %s\n", pBuffer);
+			// fflush(stderr);
 			checkanorder(pBuffer);
+		}
 	}
 	return TRUE;
 }
@@ -4033,7 +4153,7 @@ int check_options(int argc, char *argv[], char dostop, char command_line) {
 				case 'u': s_bSaveAsMinimalAlso=TRUE; break;
 
 				case 'E':
-					if (dostop)	{ // avec des options par l'intermédiaire "; ECHECK" ne faire plus
+					if (dostop)	{ // avec des options par l'intermÃ©diaire "; ECHECK" ne faire plus
 						echo_it=1;
 						fOUT=stdout;
 						fERR=stdout;
@@ -4068,6 +4188,16 @@ int check_options(int argc, char *argv[], char dostop, char command_line) {
 						if (sFilename.IsEmpty()) {
 							fputs("Using stderr for error output\n",stderr);
 							fERR=stderr;
+							break;
+						}
+
+						if (s_bEvalMode)
+						{
+							// Defer opening: the default output directory and the
+							// input report name are only known after all options
+							// have been parsed.
+							sReportFilename = sFilename;
+							s_bReportFileSpecified = TRUE;
 							break;
 						}
 
@@ -4308,11 +4438,15 @@ CString wordAfter(char sep, const char *buff)
 void ChecksAfterFaction(BOOL bAllFActionsAtOneTime)
 {
 	ERTRACE("ChecksAfterFaction");
+	fprintf(stderr, "[PHASE] before ChecksAfterFaction\n");
+	fflush(stderr);
 
 	// outputln("Processing last checkings...");
 	s_bOrderInErrors = false;
 
 	CUnit::checkings();
+	fprintf(stderr, "[PHASE] after ChecksAfterFaction\n");
+	fflush(stderr);
 
 	ERTRACE("ChecksAfterFaction:end");
 }
@@ -4392,13 +4526,13 @@ void addtoken(tnode *root, const char *str, int id) {
 		char c;
 		char *str;
 	} replace[] = {
-		{'ä', "ae"},
-		{'Ä', "ae"},
-		{'ö', "oe"},
-		{'Ö', "oe"},
-		{'ü', "ue"},
-		{'Ü', "ue"},
-		{'ß', "ss"},
+		{'ï¿½', "ae"},
+		{'ï¿½', "ae"},
+		{'ï¿½', "oe"},
+		{'ï¿½', "oe"},
+		{'ï¿½', "ue"},
+		{'ï¿½', "ue"},
+		{'ï¿½', "ss"},
 		{ 0, 0}
 	};
 	if (root->id>=0 && root->id!=id && !root->leaf) root->id=-1;
@@ -4476,6 +4610,10 @@ void inittokens() {
 
 	for (i=0,d=directions; d; d=d->m_pNext,++i)	addtoken(&tokens[UT_DIRECTION], d->name, d->dir);
 	for (kw=keywords; kw; kw=kw->m_pNext) addtoken(&tokens[UT_KEYWORD], kw->name, kw->keyword);
+	// Canonical command names used in modern confirmed CRs may be absent from
+	// locale command lists (for example ENTERTAIN and LEARN in ECheck e3 data).
+	addtoken(&tokens[UT_KEYWORD], "ENTERTAIN", COrder::findKeyword("ENTERTAIN"));
+	addtoken(&tokens[UT_KEYWORD], "LEARN", COrder::findKeyword("LEARN"));
 	for (i=0,b=buildingdata; b; b=b->m_pNext,++i) addtoken(&tokens[UT_BUILDING], b->name, i);
 	for (i=0,s=shipdata; s; s=s->m_pNext,++i) addtoken(&tokens[UT_SHIP], s->name, i);
 
@@ -4583,10 +4721,44 @@ BOOL loadFactionsFromCR()
 	return TRUE;
 }
 
+// CREval: file name part of a path, without directory and extension.
+static CString evalBaseName(const CString &sPath)
+{
+	CString s(sPath);
+	int nSep = s.ReverseFind('\\');
+	int nAlt = s.ReverseFind('/');
+	if (nAlt > nSep) nSep = nAlt;
+	if (nSep != -1) s = s.Mid(nSep + 1);
+	int nDot = s.ReverseFind('.');
+	if (nDot > 0) s = s.Left(nDot);
+	if (s.IsEmpty()) s = "report";
+	return s;
+}
+
+// CREval: TRUE when the path contains a directory component.
+static BOOL evalHasDirectory(const CString &sPath)
+{
+	return (sPath.Find('\\') != -1 || sPath.Find('/') != -1);
+}
+
+// CREval: create a single directory (e.g. "output") in the current directory.
+static BOOL evalEnsureDirectory(const CString &sDir)
+{
+	if (sDir.IsEmpty()) return TRUE;
+	if (CreateDirectoryA(sDir, NULL)) return TRUE;
+	return GetLastError() == ERROR_ALREADY_EXISTS;
+}
+
+static void phaseTrace(const char *p)
+{
+	fprintf(stderr, "[PHASE] %s\n", p);
+	fflush(stderr);
+}
+
 int checkOrders(int argc, char *argv[]) {
 	int i, faction_count=0, unit_count=0, nextarg;
 
-	setlocale(LC_CTYPE,"French"); //CG - to accept 'é' in names
+	setlocale(LC_CTYPE,"French"); //CG - to accept 'ï¿½' in names
 
 	initSettings();
 	CFaction::loadRaces();
@@ -4615,24 +4787,39 @@ int checkOrders(int argc, char *argv[]) {
 	if (argc>1)
 		nextarg=check_options(argc, argv, 1, 1);
 
-	readfiles(1);
+	if (s_bEvalMode)
+	{
+		// CREval always writes the projected report. When no order file is
+		// supplied, the confirmed orders embedded in the input CR are used.
+		s_bOutputCR = TRUE;
+		if (nextarg >= argc)
+			s_bUseCROnly = TRUE;
+	}
 
-	if (!(filesread & HAS_MESSAGES)) {
+	phaseTrace("before readfiles");
+	readfiles(1);
+	phaseTrace("after readfiles");
+
+	// Older messages.txt files do not describe the missing spell component.
+	if (_stricmp(s_errorMsgs[UNITCASTNEEDITEM], Errors[UNITCASTNEEDITEM]) == 0) {
+		free(s_errorMsgs[UNITCASTNEEDITEM]);
+		s_errorMsgs[UNITCASTNEEDITEM] = _strdup("Spell %s needs %d more %s");
+	}
+
+	if (!filesread) {
 		ERTRACE("*** error *** cannot read any file");
 		fprintf(fERR, "\n  **  ECheck V%s.%s.%sb%s %s**\n\n can't read any file!\n\n Pfad / Path: '%s/%s'\n\n", MAINVERSION, MINVERSION, PATCHLEVEL, BUILDNUM, __DATE__, path, echeck_locale);
 		help_keys('f');		// help_keys() macht exit()
 	}
 
-	if (!compile)
-		output(ECHECK, "%s %s.%s.%sb%s %s", MAINVERSION, MINVERSION, PATCHLEVEL, BUILDNUM, __DATE__);
-
-	outputCommandLine(argc,argv);
-
 /*
 for(i=0;i<MAX_ERRORS;i++)printf("%3d: %s -> %s\n",i,Errors[i],errtxt[i]?errtxt[i]:"--------------");
 return 42;
 */
-	if (filesread!=HAS_ALL) {
+	// messages.txt is optional: modern ECheck data ships its texts in the
+	// binary, and the built-in keyword texts are used as a fallback.
+	if ((filesread & (HAS_PARAM|HAS_ITEM|HAS_SKILL|HAS_KEYWORD|HAS_DIRECTION))
+		!= (HAS_PARAM|HAS_ITEM|HAS_SKILL|HAS_KEYWORD|HAS_DIRECTION)) {
 		ERTRACE("*** error *** missing some files");
 		fprintf(fERR,"%s\n",_msg(MISSINGFILES));
 		if (!(filesread & HAS_PARAM)) fprintf(fERR," %s\n",_msg(MISSFILEPARAM));
@@ -4640,7 +4827,6 @@ return 42;
 		if (!(filesread & HAS_SKILL)) fprintf(fERR," %s\n",_msg(MISSFILESKILL));
 		if (!(filesread & HAS_KEYWORD)) fprintf(fERR," %s\n",_msg(MISSFILECMD));
 		if (!(filesread & HAS_DIRECTION)) fprintf(fERR," %s\n",_msg(MISSFILEDIR));
-		if (!(filesread & HAS_MESSAGES)) fprintf(fERR," %s\n",_msg(MISSFILEMSG));
 		return 5;
 	}
 
@@ -4662,13 +4848,90 @@ return 42;
 		if (!STExistFile(sHierarchyFilename))
 			consoleError("error: %s file not found\n",(LPCSTR)STGetFullPathname(sHierarchyFilename));
 
+		phaseTrace("before CR open");
 		if (!sCRFile.Open(sCRFilename,sHierarchyFilename))
 			consoleError("error: %s file could not be opened\n",(LPCSTR)STGetFullPathname(sCRFilename));
+		phaseTrace("after CR open");
 
+		if (s_bEvalMode)
+		{
+			// CREval writes a next-turn CR: drop previous-turn BATTLE blocks.
+			// Done right after loading, before order processing (e.g. ATTACK
+			// orders) could add battle blocks.
+			cr().removeBattles(TRUE);
+		}
+
+		phaseTrace("before luxuries/translations");
 		CRegion::loadLuxuriesIDs();
 		addTranslations();
+		phaseTrace("after luxuries/translations");
 
 	}
+
+	if (s_bEvalMode)
+	{
+		// Default output names contain the next turn number, so they can only
+		// be resolved once the input report is open.
+		CString sOutDir("output");
+		BOOL bNeedOutDir = FALSE;
+
+		CString sNext;
+		if (!sCRFilename.IsEmpty())
+			sNext = sCRFile.ResultFilename();	// e.g. 1473-tLwn-histo.cr
+		else
+			sNext = evalBaseName(sCRFilename);
+		int nSep = sNext.ReverseFind('\\');
+		int nAlt = sNext.ReverseFind('/');
+		if (nAlt > nSep) nSep = nAlt;
+		if (nSep != -1) sNext = sNext.Mid(nSep + 1);
+		int nDot = sNext.ReverseFind('.');
+		if (nDot > 0) sNext = sNext.Left(nDot);
+
+		// Default CR name: <input with next turn>-result.cr
+		if (sCROutFilename.IsEmpty())
+		{
+			sCROutFilename = sOutDir + "\\" + sNext + "-result.cr";
+			bNeedOutDir = TRUE;
+		}
+		else if (!evalHasDirectory(sCROutFilename))
+		{
+			sCROutFilename = sOutDir + "\\" + sCROutFilename;
+			bNeedOutDir = TRUE;
+		}
+
+		// Default report name: <input with next turn>-orders-result.txt
+		if (!s_bReportFileSpecified)
+		{
+			sReportFilename = sOutDir + "\\" + sNext + "-orders-result.txt";
+			bNeedOutDir = TRUE;
+		}
+		else if (!evalHasDirectory(sReportFilename))
+		{
+			sReportFilename = sOutDir + "\\" + sReportFilename;
+			bNeedOutDir = TRUE;
+		}
+
+		if (bNeedOutDir && !evalEnsureDirectory(sOutDir))
+			consoleError("error: cannot create output directory '%s'\n", (LPCSTR)sOutDir);
+
+		if (!sReportFilename.IsEmpty())
+		{
+			int errnum = fopen_s(&fERR, sReportFilename, "w");
+			if (errnum != 0)
+			{
+				char buferr[255];
+				strerror_s(buferr, 255, errno);
+				consoleError("Can't write to file `%s':\n\t%s\n", (LPCSTR)sReportFilename, buferr);
+			}
+		}
+	}
+
+	phaseTrace("before banner output");
+	if (!compile)
+		output(ECHECK, "%s %s.%s.%sb%s %s", MAINVERSION, MINVERSION, PATCHLEVEL, BUILDNUM, __DATE__);
+	phaseTrace("after banner output");
+
+	outputCommandLine(argc,argv);
 
 	if (s_bArchiveCR)
 	{
@@ -4713,8 +4976,11 @@ return 42;
 		// TODO
 		Rx=Ry=-10000;
 		sCurrentFile = &sCRFile;
+		phaseTrace("before loadFactionsFromCR");
 		loadFactionsFromCR();
+		phaseTrace("after loadFactionsFromCR");
 		sCRFile.process();
+		phaseTrace("after CR process");
 		unit_count = sCRFile.nbUnits();
 		ERTRACE("nbunits=%u...",unit_count);
 	}
@@ -4736,7 +5002,9 @@ return 42;
 	if (combine_factions == 1)
 		ChecksAfterFaction(TRUE);
 
+	phaseTrace("before sErrorsList.Show");
 	sErrorsList.Show();
+	phaseTrace("after sErrorsList.Show");
 
 	int nNbTotalUnitsWithOrders = 0;
 	faction_count = sFactionsList.nbWithOrders(nNbTotalUnitsWithOrders);
@@ -4760,11 +5028,25 @@ return 42;
 		sUnitsList.save();
 
 		cr_write = cr_writeblock_echeck;
-		cr().save();
-		if (s_bSaveAsMinimalAlso) 
+		if (s_bEvalMode)
 		{
-			cr_write = cr_writeblock_echeck_min;
-			cr().save(NULL,TRUE,TRUE);
+			// CREval applies the checked orders and writes the CR for the
+			// following turn (Runde = input turn + 1).
+			cr().save(NULL,TRUE);
+			if (s_bSaveAsMinimalAlso)
+			{
+				cr_write = cr_writeblock_echeck_min;
+				cr().save(NULL,FALSE,TRUE);
+			}
+		}
+		else
+		{
+			cr().save();
+			if (s_bSaveAsMinimalAlso)
+			{
+				cr_write = cr_writeblock_echeck_min;
+				cr().save(NULL,TRUE,TRUE);
+			}
 		}
 	}
 
@@ -4788,7 +5070,7 @@ return 42;
 	if (error_count>1)
 		fprintf(fERR, _msg(FOUNDERRORS), error_count);
 	else if (error_count==1)
-		output(FOUNDERROR);
+		fprintf(fERR,"%s",_msg(FOUNDERROR));
 
 	if (warning_count) {
 		if (error_count)
@@ -4996,6 +5278,33 @@ BOOL isValidOrder(CString & sOrder)
 /////////////////////////////////////////
 // output & error management
 
+// CREval's report combines UTF-8 CR text with Windows ANSI messages and names.
+// Preserve valid UTF-8 sequences and convert the remaining ACP bytes to UTF-8.
+static CString evalReportUtf8(const CString &text)
+{
+	CString result;
+	const unsigned char *p = (const unsigned char *)(LPCSTR)text;
+	while (*p) {
+		if (*p < 0x80) { result += (char)*p++; continue; }
+		int len = (*p >= 0xC2 && *p <= 0xDF) ? 2 :
+			(*p >= 0xE0 && *p <= 0xEF) ? 3 :
+			(*p >= 0xF0 && *p <= 0xF4) ? 4 : 0;
+		int available = (int)strlen((const char *)p);
+		if (len && available >= len && MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, (const char *)p, len, NULL, 0) > 0) {
+			result += CString((const char *)p, len);
+			p += len;
+		} else {
+			WCHAR wide;
+			char utf8[8];
+			int n = MultiByteToWideChar(CP_ACP, 0, (const char *)p, 1, &wide, 1);
+			int bytes = n ? WideCharToMultiByte(CP_UTF8, 0, &wide, 1, utf8, sizeof(utf8), NULL, NULL) : 0;
+			if (bytes) result += CString(utf8, bytes); else result += '?';
+			++p;
+		}
+	}
+	return result;
+}
+
 void outputvalist(const char * pszFormat, va_list argList, BOOL bAddCarriageReturn=FALSE, BOOL bConsoleOutput=FALSE)
 {
 	static CString sOutput("");
@@ -5003,7 +5312,10 @@ void outputvalist(const char * pszFormat, va_list argList, BOOL bAddCarriageRetu
 	if (bAddCarriageReturn)	
 		sOutput+="\n";
 
-	fputs(sOutput,fERR);
+	if (s_bEvalMode && fERR != stdout && fERR != stderr)
+		fputs(evalReportUtf8(sOutput), fERR);
+	else
+		fputs(sOutput,fERR);
 
 	if (bConsoleOutput && fERR!=stdout) 
 		fputs(sOutput,stdout);
@@ -5143,6 +5455,16 @@ BOOL itemKind(const char *pName, int & i, int &nType)
 	i=-1;
 	nType=nInitialType;
 	return FALSE;
+}
+
+////////////////////
+
+// CREval entry point: run the same checks and order sequence as CheckOrders,
+// then save the resulting report as the next turn.
+int evaluateOrders(int argc, char *argv[])
+{
+	s_bEvalMode = TRUE;
+	return checkOrders(argc, argv);
 }
 
 ////////////////////

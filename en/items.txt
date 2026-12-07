@@ -1,0 +1,99 @@
+######################  items.txt   ECheck V4 and above  ####################
+# This file contains the list of items
+#
+# These are all items with all their names as known by the server
+# Per line applies:
+#    first entry: singular
+#    second entry: plural
+#    third and additional entries: further alternatives
+#	if the third entry is a numeric value, this is the basic-price
+#	for buying a luxury
+# Comments start with a #; empty lines are allowed.
+#############################################################################
+
+balm; balms, 4
+spice; spice; spices, 5
+gem; gems, 7
+myrrh; myrrh, 5
+oil; oil, 3
+silk; silk, 6
+incense; incense, 4
+
+iron; iron
+wood; wood
+stone; stones
+horse; horses
+cart; carts
+catapult; catapults
+sword; swords
+spear; spears
+crossbow; crossbows
+bow; bows
+mallorn spear; mallorn spears
+mallorn lance; mallorn lance
+mallorn crossbow; mallorn crossbows
+mallorn bow; mallorn bows
+seed; seeds
+mallorn seed; mallorn seeds
+chainmail; chainmails
+platemail; platemails
+claymore; claymores
+axe; axes
+elven bow; elven bows
+laen sword; laen swords
+laen shield; laen shields
+laen chainmail; laen chainmails
+laen; laen
+shield; shields
+halberd; halberds
+lance; lances
+mallorn; mallorn
+mallorn seed; mallorn seeds
+ammunition; ammunition
+adamantium; adamantium
+adamantium axe; adamantium axes
+adamantium plate; adamantium plates
+rusty sword; rusty swords
+rusty claymore; rusty claymores
+rusty axe; rusty axes
+rusty halberd; rusty halberds
+rusty shield; rusty shields
+rusty chainmail; rusty chainmails
+solar sail; solar sails
+snow globe; snow globes
+snowman; snowmen
+christmas tree; christmas trees
+stardust; stardust
+flaming sword; flaming swords
+runesword; runeswords
+amulet of true seeing; amulets of true seeing
+ring of quick fingers; rings of quick fingers
+ring of power; rings of power
+ring of invisibility; rings of invisibility
+bag of conservation; bags of conservation
+magic bag; magic bags
+
+
+# Ok, these were the official items; you shouldn't change this list
+# if you count on the results of ECheck...
+# However, you can append additional items; no, I won't answer any
+# questions related to possible new items, as well as anyone else
+# of the design-team - Faroul
+
+
+
+# Additional verified item types from the Eressea server - 2026-11-30
+fairy boots; fairy boots
+magic herb bag; magic herb bags
+amulet of chastity; amulets of chastity
+dreameye; dreameyes
+pegasus; pegasi
+elven horse; elven horses
+charger; chargers
+troll belt; troll belts
+aurafocus; aurafocuses
+sphere of invisibility; spheres of invisibility
+bowl of healing; bowls of healing
+tactics crystal; tactics crystals
+casket of conservation; caskets of conservation
+mistletoe; mistletoes

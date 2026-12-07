@@ -103,7 +103,7 @@ int COrder::compareBySequence(COrder* b1, COrder* b2)
 }
 
 
-COrder::COrder(CString sOrder, K_Order cmd):m_bProcessed(FALSE)
+COrder::COrder(CString sOrder, K_Order cmd, int sourceLine):m_bProcessed(FALSE),m_sourceLine(sourceLine)
 {
 	m_sOrder=sOrder;
 	m_cmd=cmd;

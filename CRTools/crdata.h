@@ -48,6 +48,7 @@ typedef struct entry {
     int i;
   } data;
   e_type type;
+  int source_line; /* original report line, zero for generated entries */
 } entry;
 
 typedef struct block {

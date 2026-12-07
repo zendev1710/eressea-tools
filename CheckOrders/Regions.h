@@ -25,7 +25,7 @@ public:
 	CRegion * FromCoords(int x, int y); 
 
 	void CheckSilver(BOOL bReservedSilver) const;
-	void ResetSilver() const; 
+	void ResetSilver() const;
 	void onCheckAll() const;
 
 	BOOL FindUnit(eID nUnitID, CRegion *& pRegion) const;

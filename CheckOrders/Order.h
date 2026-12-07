@@ -103,13 +103,14 @@ class COrder: public CObject
 {
 public:
 
-	COrder(CString sOrder, K_Order cmd);
+	COrder(CString sOrder, K_Order cmd, int sourceLine = 0);
 	virtual ~COrder();
 
 	int compareBySequence(COrder* b1, COrder* b2); 
 
 	K_Order cmd() const { return m_cmd;}
 	CString order() const { return m_sOrder;}
+	int sourceLine() const { return m_sourceLine; }
 
 	BOOL processed() const { return m_bProcessed; }
 
@@ -120,6 +121,7 @@ public:
 private:
 
 	K_Order m_cmd;
+	int m_sourceLine;
 	CString m_sOrder;
 	BOOL m_bProcessed;
 

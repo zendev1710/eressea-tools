@@ -22,8 +22,11 @@ typedef struct TCRUnit
 	CString		m_sID;
 
 	CStringList	m_sCmds;
+	CList<int, int> m_cmdLines;
 	CString		m_sCurrentCmd;
+	int m_nCurrentCmdLine;
 	POSITION	m_cmdpos;
+	POSITION	m_cmdLinePos;
 	 
 	int			m_nFactionID;
 	int			m_nNbMen;
@@ -44,6 +47,7 @@ public:
 	
 	BOOL open();
 	BOOL nextEntry() { return nextOrder();}
+	int sourceLine() const { return m_nLineType == 3 ? m_unitInfos.m_nCurrentCmdLine : 0; }
 
 	//////////
 	// specific

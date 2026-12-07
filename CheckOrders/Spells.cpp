@@ -50,6 +50,18 @@ void CSpells::Add(char *s)
 	char *params[16];
 	char *parmsCost[10];
 	int i;
+
+	// Old ECheck data uses NAME; COST; TYPE. Keep compatibility, but reject
+	// blank, comment and malformed lines instead of letting strtok produce NULL.
+	CString sLine(s ? s : "");
+	sLine.Trim();
+	if (sLine.IsEmpty() || sLine[0]=='#')
+		return;
+	CString sTrimmed(sLine);
+	CString sName = sTrimmed.Left(sTrimmed.Find(';') >= 0 ? sTrimmed.Find(';') : sTrimmed.GetLength());
+	sName.Trim();
+	if (sName.IsEmpty())
+		return;
 	const BOOL LOWERCASE=TRUE;
 	for (i=0;i<16;i++)
 		params[i] = NULL;
@@ -58,9 +70,22 @@ void CSpells::Add(char *s)
 		parmsCost[i] = NULL;
 
 	sp=(t_spell *)cmalloc(sizeof(t_spell));
+	for (i=0;i<16;i++) params[i] = NULL;
 	CToken::parse(s,";",16,params);
+	if (!params[0] || !*params[0])
+	{
+		free(sp);
+		return;
+	}
 	sp->name = tokenParam(params[0]);
+	if (!sp->name)
+	{
+		free(sp);
+		return;
+	}
 
+	// Field 2 is the numeric casting cost in old ECheck. Modern ECheck may
+	// provide a comma list of aura/other-resource costs; use its first field.
 	sp->type=(char)Pow(myatoi(params[2]));
 	sp->lvl = myatoi(params[3]);
 	sp->rank = myatoi(params[4]);
@@ -83,6 +108,7 @@ void CSpells::Add(char *s)
 	if (sSchools)
 		sp->magic_schools = tokenParam(sSchools,LOWERCASE);
 
+	for (i=0;i<10;i++) parmsCost[i] = NULL;
 	CToken::parse(params[1],",",10,parmsCost);
 
 	sp->cost.silver  = myatoi(parmsCost[0]);
@@ -118,7 +144,7 @@ t_spell * CSpells::Find(const char *s, const char *sMagie, BOOL & bInMagicSchool
 	for (sp=m_pFirst; sp; sp=sp->m_pNext)
 		if (sp->name && !strncasecmp(sp->name, (LPCSTR)ss, ss.GetLength()))
 		{
-			if (sp && _strcmpi(sMagie,"") && _strcmpi(sp->magic_schools,"") && _strcmpi(sp->magic_schools,"*"))
+			if (sp && _strcmpi(sMagie,"") && sp->magic_schools && _strcmpi(sp->magic_schools,"") && _strcmpi(sp->magic_schools,"*"))
 			{
 				if (!strstr(sp->magic_schools,sMagie))
 				{

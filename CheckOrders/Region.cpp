@@ -613,6 +613,13 @@ block * CRegion::cr_addNewRoad(CRoad * pr)
 
 block * CRegion::cr_addNewUnit(int nID, block * bMotherUnit)
 {
+	// A new TEMP unit may have moved and thus belongs to this region while
+	// its mother unit is still in the region it came from. onSave_addBlock()
+	// takes the insertion point from the brother block's parent, so a mother
+	// unit from another region must not be used as anchor: the new unit
+	// would silently stay in the mother's region in the output CR.
+	if (bMotherUnit && bMotherUnit->parent != m_cr_region)
+		bMotherUnit = NULL;
 	return  cr().onSave_addBlock(m_cr_region, bMotherUnit, CR_UNIT, nID);
 }
 
@@ -859,7 +866,7 @@ void CRegion::SpendSilver(int nSilver, BOOL bAsUpkeep)
 		m_money.m_nUpkeep+=nSilver;
 }
 
-BOOL CRegion::checkSilver(BOOL bReservedSilver) const 
+BOOL CRegion::checkSilver(BOOL bReservedSilver) const
 { 
 	CHECKREGION
 	BKPTREGION
@@ -1520,48 +1527,106 @@ void CRegion::checkWithReservedMoney()
 void CRegion::SpendUpkeep()
 {
 	CHECKREGION
-	BKPTREGION 
+	BKPTREGION
 
-	CString sName(outputName());
-	if (!sName.CompareNoCase("ocean (-5,-9)"))
-		int hhhjjj=1;
-
-	// units are sorted by faction name
-	BOOL bOnlyFromSameFaction = TRUE;
-	POSITION pos = m_units.GetHeadPosition();
-	while (pos) 
+	// 1. Each normal unit pays 10 silver for each person it contains.
+	int nTotalUpkeep=0;
+	int nOwnPaid=0;
+	POSITION posUnits=m_units.GetHeadPosition();
+	while (posUnits)
 	{
-		CUnit * pUnit = m_units.GetNext(pos);
-		int nSilver = 0;
-		if (!pUnit->SpendUpkeepCost(nSilver))
+		CUnit *pUnit=m_units.GetNext(posUnits);
+		if ((!pUnit->IsTemp() || pUnit->IsRecruited()) && !pUnit->isDemon())
 		{
-			// not enough ùmoney
+			int nBefore=pUnit->money();
+			int nIgnoredDeficit=0;
+			pUnit->SpendUpkeepCost(nIgnoredDeficit);
+			nTotalUpkeep+=pUnit->people()*FEEDSILVER_PER_MAN;
+			nOwnPaid+=max(0,nBefore-pUnit->money());
 		}
 	}
 
-	for (int i=1; i<=2; i++)
+	// 2. Positive unit balances form the pool used to cover negative balances.
+	int nUnitPool=0;
+	posUnits=m_units.GetHeadPosition();
+	while (posUnits)
 	{
-		pos = m_units.GetHeadPosition();
-		while (pos) 
+		CUnit *pUnit=m_units.GetNext(posUnits);
+		if (pUnit->money()>0)
+			nUnitPool+=pUnit->money();
+	}
+
+	// 3. Pay any remaining regional cost by taking silver from positive units.
+	int nRemainingUpkeep=max(0,nTotalUpkeep-nOwnPaid);
+	posUnits=m_units.GetHeadPosition();
+	while (posUnits && nRemainingUpkeep>0)
+	{
+		CUnit *pUnit=m_units.GetNext(posUnits);
+		int nAvailable=max(0,pUnit->money());
+		int nPaid=min(nRemainingUpkeep,nAvailable);
+		if (nPaid>0)
 		{
-			CUnit * pUnit = m_units.GetNext(pos);
-			if (pUnit->notEnoughMoney() && pUnit->isAllied())
+			pUnit->spendMoney(nPaid,TRUE);
+			nRemainingUpkeep-=nPaid;
+			nUnitPool-=nPaid;
+		}
+	}
+
+	// 4. Negative units are covered by the remaining positive unit pool.
+	posUnits=m_units.GetHeadPosition();
+	while (posUnits)
+	{
+		CUnit *pUnit=m_units.GetNext(posUnits);
+		if (pUnit->notEnoughMoney())
+		{
+			int nDeficit=-pUnit->money();
+			POSITION posGiver=m_units.GetHeadPosition();
+			while (posGiver && nDeficit>0)
 			{
-				int nSilver = -pUnit->money();
-				if (nSilver > 0)
+				CUnit *pGiver=m_units.GetNext(posGiver);
+				if (pGiver!=pUnit)
 				{
-					//find nSilver from other unit, any faction
-					POSITION pos2 = m_units.GetHeadPosition();
-					while (pos2 && (nSilver > 0)) 
+					int nAvailable=max(0,pGiver->money());
+					int nPaid=min(nDeficit,nAvailable);
+					if (nPaid>0)
 					{
-						CUnit * pGiver = m_units.GetNext(pos2);
-						if (pGiver!=pUnit)
-							pGiver->onGiveMaxMoney(nSilver, pUnit, bOnlyFromSameFaction);
+						pGiver->spendMoney(nPaid,TRUE);
+						pUnit->addMoney(nPaid);
+						nDeficit-=nPaid;
+						nUnitPool-=nPaid;
 					}
 				}
 			}
 		}
-		bOnlyFromSameFaction=FALSE;
+	}
+
+	// 5. Use the separate region silver pool only if units cannot cover it.
+	posUnits=m_units.GetHeadPosition();
+	while (posUnits)
+	{
+		CUnit *pUnit=m_units.GetNext(posUnits);
+		if (pUnit->notEnoughMoney())
+		{
+			int nDeficit=-pUnit->money();
+			int nPoolPaid=min(nDeficit,max(0,allSilver()));
+			if (nPoolPaid>0)
+			{
+				SpendSilver(nPoolPaid,TRUE);
+				pUnit->addMoney(nPoolPaid);
+			}
+		}
+	}
+
+	// 6. Mark only units still unable to pay as starving.
+	posUnits=m_units.GetHeadPosition();
+	while (posUnits)
+	{
+		CUnit *pUnit=m_units.GetNext(posUnits);
+		if (pUnit->notEnoughMoney())
+		{
+			pUnit->setStarvingStatus(TRUE);
+			pUnit->_error(UNITMOVESTARVING);
+		}
 	}
 }
 

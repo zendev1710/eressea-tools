@@ -17,7 +17,6 @@
 
 TMsgInfo * CMessages::s_cr_msgs[IMAX_CRMSG]=
 {
-	// tobe deleted at the end of the program
 	new TMsgInfo(CRMSG_DONATESSILVER,1682429624,&donatessilver_msg_attr,FALSE),
 	new TMsgInfo(CRMSG_GIVE,5281483,&give_msg_attr),
 	new TMsgInfo(CRMSG_GIVE,5281483,&receive_msg_attr),
@@ -49,7 +48,6 @@ TMsgInfo * CMessages::s_cr_msgs[IMAX_CRMSG]=
 
 CMessages::CMessages()
 {
-
 }
 
 CMessages::~CMessages()

@@ -2,8 +2,19 @@
   <Configurations>
     <Platform Name="Win32" />
   </Configurations>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+    <File Path="Scripts/eval.bat" />
+    <File Path="Scripts/eval.ps1" />
+    <File Path="Scripts/Orders_next.bat" />
+    <File Path="Scripts/Orders_next_detailed.bat" />
+    <File Path="Scripts/publish_project.bat" />
+    <File Path="Scripts/sel_world14_on_next.bat" />
+    <File Path="TODO.md" />
+  </Folder>
   <Project Path="CheckOrders/CheckOrders.vcxproj" Id="57ff73c1-71a2-4205-88c0-9088b6cfa6fa" />
   <Project Path="CRDiff/CRDiff.vcxproj" Id="883469d2-93a3-4fb0-a9c5-82236518aa7f" />
+  <Project Path="CREval/CREval.vcxproj" Id="d23200ad-b861-4508-8ded-2ff8326a893a" />
   <Project Path="CRFaction/CRFaction.vcxproj" Id="3163204d-0508-4a00-9a3b-53932e03c78e" />
   <Project Path="CRFind/CRFind.vcxproj" Id="dc71a8de-642c-4f95-ad7f-c3aae455d156" />
   <Project Path="CRHelpers/CRHelpers.vcxproj" Id="59034544-89c4-4729-a3d9-607222d3107d" />

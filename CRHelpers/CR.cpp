@@ -13,6 +13,19 @@
 
 static char nulls[]="\0\0\0\0\0\0\0\0";
 
+static void removeOldUnitBlocks(block *b)
+{
+	while (b)
+	{
+		block *pNext = b->next;
+		if (b->type && b->type->name && !_strcmpi(b->type->name, DE_OLDUNIT))
+			block_remove(b);
+		else
+			removeOldUnitBlocks(b->children);
+		b = pNext;
+	}
+}
+
 static CString s_sID[10];
 static int s_nIDNumber = 0;
 
@@ -223,6 +236,7 @@ BOOL CCR::load(const char * CRFilename, const char *hierarchyFilename, const rep
 			m_parser->bcontext = (context_t)m_data;
 			if (read(m_parser, CRFilename))
 			{
+				removeOldUnitBlocks(m_data->blocks);
 				if (!s_translations)
 					s_translations = (block*)m_parser->ireport->find(m_data, m_data->blocks, DE_TRANSLATION, NULL, 0);	//translation	
 
@@ -299,20 +313,43 @@ BOOL CCR::save(const char * outFilename, BOOL bAsNextTurn, BOOL bAsMinimal)
 
 CString UTF8_to_ansi(const char *psvalue) {
 
-	CString utf8text(psvalue);
-	CString ansitext = "";
+	if (!psvalue) return CString("");
 
-	char m[500];
-	WCHAR w[500];
+	// CR files are normally UTF-8. If a caller already supplies ACP,
+	// leave it unchanged instead of producing replacement '?' characters.
+	int utf8Chars = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS,
+		psvalue, -1, NULL, 0);
+	if (utf8Chars <= 0)
+		return CString(psvalue);
 
-	strcpy_s(m, 500, utf8text);
-	MultiByteToWideChar(CP_UTF8, 0, m, -1, w, sizeof(w) / sizeof(WCHAR));
-	WideCharToMultiByte(CP_ACP, 0, w, -1, m, sizeof(m), 0, 0);
-  
-	ansitext = m;
-	return ansitext;
+	WCHAR *wide = new WCHAR[utf8Chars];
+	if (!MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS,
+		psvalue, -1, wide, utf8Chars))
+	{
+		delete[] wide;
+		return CString(psvalue);
+	}
+
+	int ansiChars = WideCharToMultiByte(CP_ACP, 0, wide, -1, NULL, 0, 0, 0);
+	if (ansiChars <= 0)
+	{
+		delete[] wide;
+		return CString(psvalue);
+	}
+
+	char *ansi = new char[ansiChars];
+	if (!WideCharToMultiByte(CP_ACP, 0, wide, -1, ansi, ansiChars, 0, 0))
+	{
+		delete[] ansi;
+		delete[] wide;
+		return CString(psvalue);
+	}
+
+	CString result(ansi);
+	delete[] ansi;
+	delete[] wide;
+	return result;
 }
-
 CString ansi_to_UTF8(const char *psvalue) {
 
 	CString ansitext(psvalue);
@@ -372,11 +409,18 @@ BOOL CCR::removeTalentsDiff(block *u, block *tl)
 	if (!tl) tl=talents(u);
 	if (!tl) return FALSE;
 	entry *e  = tl->entries;
-	while (e) 
+	while (e)
 	{
-		if (e->data.ip[0] > 2) 
-			e->data.ip[0]=2;
-		e = e->next;
+		entry *eNext=e->next;
+		if (e->data.ip[0] > 2)
+		{
+			CString sName(e->tag->name);
+			int nLevel=e->data.ip[2];
+			onSave_removeEntry(tl,sName);
+			int nTalent[2]={0,nLevel};
+			setints(tl,sName,nTalent,2);
+		}
+		e=eNext;
 	}
 	return TRUE;
 }
@@ -562,6 +606,42 @@ BOOL CCR::isCastleType(const CString &sTyp)
 	return FALSE;
 }
 
+// Built-in German names, used when the report carries no translation block
+// (for example a report mixing factions that use different locales).
+static const struct { const char *de; const char *en; } s_germanNames[] = {
+	// castle types
+	{ "Burg",			"castle" },
+	{ "Turm",			"tower" },
+	{ "Festung",		"fortress" },
+	{ "Zitadelle",		"citadel" },
+	{ "Handelsposten",	"tradepost" },
+	{ "Befestigung",	"fortification" },
+	{ "Gr\xC3\xBCndung",	"foundation" },	// UTF-8
+	{ "Gr\xFCndung",	"foundation" },	// ANSI
+	// other buildings
+	{ "Leuchtturm",		"lighthouse" },
+	{ "Bergwerk",		"mine" },
+	{ "Steinbruch",		"quarry" },
+	{ "Hafen",			"harbour" },
+	{ "Akademie",		"academy" },
+	{ "Magierturm",		"wizardtower" },
+	{ "Schmiede",		"smithy" },
+	{ "S\xC3\xA4gewerk",	"sawmill" },	// UTF-8
+	{ "S\xE4gewerk",	"sawmill" },	// ANSI
+	{ "Pferdezucht",	"stable" },
+	{ "Monument",		"monument" },
+	{ "Damm",			"dam" },
+	{ "Karawanserei",	"caravanserei" },
+	{ "Tunnel",			"tunnel" },
+	{ "Taverne",		"tavern" },
+	{ "Steinkreis",		"stonecircle" },
+	{ "Marktplatz",		"marketplace" },
+	{ "Wachturm",		"guard tower" },
+	{ "Wachstube",		"guard house" },
+	{ "Wache",			"watch" },
+	{ NULL, NULL }
+};
+
 const char * CCR::German2English(const char *name)
 {
 	const char *res = name;
@@ -581,6 +661,15 @@ const char * CCR::German2English(const char *name)
 			return e->data.cp;
 
 		e = e->next;
+	}
+
+	// Fallback when the report has no matching translation entry.
+	for (int i = 0; s_germanNames[i].de; i++)
+	{
+		if (!_strcmpi(s_germanNames[i].de, name))
+			return s_germanNames[i].en;
+		if (name2 && name2!=name && !_strcmpi(s_germanNames[i].de, name2))
+			return s_germanNames[i].en;
 	}
 		
 	return res;
@@ -755,10 +844,10 @@ int CCR::fprintf_valist_max(FILE *f, const char * pszFormat, va_list argList)
 		CString sOutputTmp=sOutput.Mid(m_nLineMaxLength-1);
 		sOutput=sOutput.Mid(0,m_nLineMaxLength-1);
 		sOutput+="\\\n";
-		nNb+=fprintf(f,"%s",sOutput);
+		nNb+=fprintf(f,"%s",(LPCSTR)sOutput);
 		sOutput=sOutputTmp;
 	}
-	nNb+=fprintf(f,"%s",sOutput);
+	nNb+=fprintf(f,"%s",(LPCSTR)sOutput);
 	return nNb;
 }
 
@@ -1223,6 +1312,30 @@ BOOL CCR::removeFaction(int nPlayerID)
 	int np=nPlayerID;
 	block * f = factions(&np);
 	return removeFaction(f);
+}
+
+// Remove BATTLE blocks (e.g. previous-turn battles) from every faction,
+// before saving. bAllBattles=FALSE removes only the first battle per
+// faction; bAllBattles=TRUE removes every battle block.
+BOOL CCR::removeBattles(BOOL bAllBattles)
+{
+	if (!m_bLoaded) return FALSE;
+	BOOL bRemoved = FALSE;
+	block * f = factions();
+	while (f)
+	{
+		if (!b_isFaction(f)) break;
+		block * bt = battles(f);
+		while (bt)
+		{
+			onSave_remove(bt);
+			bRemoved = TRUE;
+			if (!bAllBattles) break;
+			bt = battles(f);
+		}
+		f = f->next;
+	}
+	return bRemoved;
 }
 
 BOOL CCR::setAllFactionsAnonym(int & nb)

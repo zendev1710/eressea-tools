@@ -514,6 +514,7 @@ block_set_entry(context_t context, block_t bt, const char * value) {
     return;
   }
   e = getentry(data, &b->entries, NULL);
+  e->source_line = data->parser ? data->parser->line : 0;
   assert(e->type==E_NONE);
   b->type->flags |= NOMERGE;
   e->type = E_MESSAGE;

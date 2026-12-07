@@ -1,0 +1,13 @@
+######################  ships.txt   ECheck V4 and above  ####################
+# This file contains the list of ships
+#
+# Comments start with a #; empty lines are allowed.
+#############################################################################
+
+# name,moverange,capacity,captainSkill,totalSkill,size,shipcraftSkill
+Boat,2,50,1,2,5,1
+Longboat,3,500,1,10,50,1
+Longship,5,1000,2,50,100,2
+Caravel,5,3000,3,30,250,3
+Trireme,7,2000,4,120,200,4
+Galleon,5,20000,5,250,2000,5

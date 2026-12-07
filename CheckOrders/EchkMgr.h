@@ -65,6 +65,7 @@ enum {
 	CHECKYOURORDERS,
 	COMBATSPELLSET,
 	DELIVERYTO,
+	DESTROYNOSTREET,
 	DIRECTION,
 	DISCOVERED,
 	DOESNTCARRY,
@@ -73,6 +74,7 @@ enum {
 	ENDWITHOUTTEMP,
 	ERRORCOORDINATES,
 	ERRORHELP,
+	ERRORINLINE,
 	ERRORLEVELPARAMETERS,
 	ERRORNAMEFOREIGN,
 	ERROROPINION,
@@ -80,6 +82,7 @@ enum {
 	ERRORREGIONPARAMETER,
 	ERRORSPELLSYNTAX,
 	ERRORSURVEY,
+	FACTION,
 	FACTION0USED,
 	FACTIONINVALID,
 	FACTIONMISSING,
@@ -97,6 +100,8 @@ enum {
 	ISNOTCOMBATSPELL,
 	ITEM,
 	LINETOOLONG,
+	LOCALEMISMATCH,
+	LONGCOMBATNOLONGORDER,
 	LONGORDERMISSING,
 	MAGIC,
 	MISSINGFILES,
@@ -107,6 +112,7 @@ enum {
 	MISSFILEDIR,
 	MISSFILEMSG,
 	MISSINGQUOTES,
+	MISSINGSTART,
 	MISSINGDISGUISEPARAMETERS,
 	MISSINGEND,
 	MISSINGFACTIONNUMBER,
@@ -125,12 +131,14 @@ enum {
 	NOLUXURY,
 	NORMALUNITSONLY,
 	NOSEND,
+	NOSPACEHERE,
 	NOTEMPNUMBER,
 	NOTEXECUTED,
 	NOTEXT,
 	NOTFOUND,
 	NTOOBIG,
 	NUMBER0SENSELESS,
+	NUMBEREXPECTED,
 	NUMBERNOTPOSSIBLE,
 	NUMCASTLEMISSING,
 	NUMLUXURIESMISSING,
@@ -167,9 +175,12 @@ enum {
 	TEACHWHO,
 	TEMPHASNTPERSONS,
 	TEMPNOTTEMP,
+	TEMPUNITSCANTGIVE,
 	TEMPUNITSCANTRESERVE,
 	TEXTTOOLONG,
 	THERE,
+	TOOMANYPARAMETERS,
+	UNIT,
 	UNIT0NOTPOSSIBLE,
 	UNIT0USED,
 	UNITALREADYHAS,
@@ -214,6 +225,7 @@ enum {
 	USINGUNITINSTEAD,
 	WARNINGS,
 	WARNINGLEVEL,
+	WARNINGLINE,
 	WAS,
 	WERE,
 	WRONGFACTIONNUMBER,
@@ -291,7 +303,7 @@ enum {
 	SHIPMOVESTOOFAR,
 	SHIPMEETLAND,
 	ENTERWHAT,
-	RECRUITMUSTLEARN,
+	RECRUITMUSTLEARNORMOVEORWORK,
 	UNKNOWNUNIT,
 	CANNOTGIVECONTROL,
 	SHIPNOCAPTAIN,
@@ -412,6 +424,11 @@ typedef enum PParam {
 	P_NUMBER,
 	P_LOCALE,
 	P_EACH,
+	P_TREES,
+	P_BEFORE,
+	P_AFTER,
+	P_ALLIANCE,
+	P_AUTO,
 	MAXPARAMS
 } PPAram;
 
@@ -436,10 +453,24 @@ extern void consoleln(const char * pzFormat, ...);
 extern void consoleError(const char * pzFormat, ...);
 
 extern const char * _msg(int nErrorNum,...);
+extern const char * renderedTemplateText(int nErrorNum);
 extern BOOL errormsg(const char * pzFormat, ...);
 
 extern BOOL Error(int nErrorNum, ...);
 extern BOOL Warning(int nErrorNum, int nLevel, ...);
+
+extern CString sDiagnosticOrder;
+extern int sDiagnosticLine;
+
+// Track the order being parsed or executed, including nested processing.
+class CDiagnosticOrderScope {
+public:
+	CDiagnosticOrderScope(const char *order, int line = 0) : m_previous(sDiagnosticOrder), m_previousLine(sDiagnosticLine) { sDiagnosticOrder = order ? order : ""; sDiagnosticLine = line; }
+	~CDiagnosticOrderScope() { sDiagnosticOrder = m_previous; sDiagnosticLine = m_previousLine; }
+private:
+	CString m_previous;
+	int m_previousLine;
+};
 
 extern BOOL errvalist(int nLevel, int nErrorID, const char *pzPrefixFormat, va_list argList); 
 extern int a_strncasecmp(const char *a, const char *b, size_t s);

@@ -36,6 +36,48 @@
 static block * s_lastMsgBlock = NULL;
 static int s_nFirstMessageID = 372567920;
 
+// _msg() renders a message template taken from messages.txt
+// (s_errorMsgs[CRMSG_*] / s_errorMsgs[CRMSGOF_*]). When no template is
+// available, _msg() returns the bare keyword ("CRMSG_*" / "CRMSGOF_*") or
+// leaves the template unrendered; in that case fall back to a generated full
+// label so `rendered` is never just a bare keyword.
+static BOOL renderedIsBareKeyword(int nTxtIndex, const CString & sRendered)
+{
+	if (sRendered.IsEmpty())
+		return TRUE;
+	if (nTxtIndex < 0)
+		return FALSE;
+	const char * sTemplate = s_errorMsgs[nTxtIndex];
+	if (sTemplate && sRendered.CompareNoCase(sTemplate)==0)
+		return TRUE;	// _msg() returned the unrendered template
+	// bare keyword, no full label: "CRMSG_*" or "CRMSGOF_*", nothing rendered
+	if (sRendered.Find(' ')<0 && sRendered.Find('\t')<0)
+	{
+		if (sRendered.Left(6).CompareNoCase("CRMSG_")==0)
+			return TRUE;	// bare CRMSG_* keyword
+		if (sRendered.Left(7).CompareNoCase("CRMSGOF")==0)
+			return TRUE;	// bare CRMSGOF_* keyword
+	}
+	return FALSE;
+}
+
+// Build the fallback label for a generated CR message. The template comes
+// from rendered.txt (loaded by renderedTemplateText()); pzDefault is the
+// built-in label used when the file has no entry for this keyword.
+static CString renderedFallback(int nTxtIndex, const char * pzDefault, ...)
+{
+	const char * pzTemplate = renderedTemplateText(nTxtIndex);
+	if (!pzTemplate || !*pzTemplate)
+		pzTemplate = pzDefault;
+
+	va_list argList;
+	va_start(argList, pzDefault);
+	CString sMsg;
+	sMsg.FormatV(pzTemplate, argList);
+	va_end(argList);
+	return sMsg;
+}
+
 //TODO: addmsg in CUnit: donatessilver 
 
 BOOL donatessilver_msg_attr(block *b, CMessage * pMsg, TMsgInfo * pi)
@@ -56,7 +98,12 @@ BOOL donatessilver_msg_attr(block *b, CMessage * pMsg, TMsgInfo * pi)
 	CString sPlayer2Name(f2->outputName());
 
 	cr().seti(b,"type",pi->m_nTypeID);
-	cr().sets(b,"rendered",_msg(pi->m_nTxtIndex,(LPCSTR)sPlayer1Name,pMsg->m_nNumber,(LPCSTR)sPlayer1Name));
+	{
+		CString sMsg = _msg(pi->m_nTxtIndex,(LPCSTR)sPlayer1Name,pMsg->m_nNumber,(LPCSTR)sPlayer2Name);
+		if (renderedIsBareKeyword(pi->m_nTxtIndex,sMsg))
+			sMsg = renderedFallback(pi->m_nTxtIndex, "%s donates %d silver to %s.",(LPCSTR)sPlayer1Name,pMsg->m_nNumber,(LPCSTR)sPlayer2Name);
+		cr().sets(b,"rendered",sMsg);
+	}
 	cr().seti(b,"from",f1->id());
 	cr().seti(b,"amount",pMsg->m_nNumber);
 	cr().seti(b,"to",f2->id());
@@ -96,7 +143,13 @@ BOOL move_msg_attr(block *b, CMessage * pMsg, TMsgInfo * pi, int nMode)
 	}
 	sReg2Name+=sRegionsCrossed;
 	cr().seti(b,"type",pi->m_nTypeID);
-	cr().sets(b,"rendered",_msg(pi->m_nTxtIndex,(LPCSTR)sUnit1Name,(LPCSTR)sReg1Name,(LPCSTR)sReg2Name));
+	{
+		CString sMsg = _msg(pi->m_nTxtIndex,(LPCSTR)sUnit1Name,(LPCSTR)sReg1Name,(LPCSTR)sReg2Name);
+		if (renderedIsBareKeyword(pi->m_nTxtIndex,sMsg))
+			sMsg = renderedFallback(pi->m_nTxtIndex, "%s %s from %s to %s.",(LPCSTR)sUnit1Name,
+				nMode==CR_MODE_MOVE_BY_HORSE?"rides":"walks",(LPCSTR)sReg1Name,(LPCSTR)sReg2Name);
+		cr().sets(b,"rendered",sMsg);
+	}
 	cr().seti(b,"unit",pMsg->m_pUnit1->id());
 	cr().seti(b,"mode",nMode);
 	cr().setints(b,"start",ni1,3);
@@ -117,10 +170,12 @@ BOOL give_msg_attr(block *b, CMessage * pMsg, TMsgInfo * pi)
 
 	CString sUnit1Name(pMsg->m_pUnit1->outputName());
 	CString sUnit2Name(pMsg->m_pUnit2->outputName());
-	const char *ppMsg=_msg(pi->m_nTxtIndex,(LPCSTR)sUnit1Name,pMsg->m_nNumber,(LPCSTR)CCR::German2English(pMsg->m_sObjectName),(LPCSTR)sUnit2Name);
-	
+	CString sMsg=_msg(pi->m_nTxtIndex,(LPCSTR)sUnit1Name,pMsg->m_nNumber,(LPCSTR)CCR::German2English(pMsg->m_sObjectName),(LPCSTR)sUnit2Name);
+	if (renderedIsBareKeyword(pi->m_nTxtIndex,sMsg))
+		sMsg = renderedFallback(pi->m_nTxtIndex, "%s gives %d %s to %s.",(LPCSTR)sUnit1Name,pMsg->m_nNumber,(LPCSTR)CCR::German2English(pMsg->m_sObjectName),(LPCSTR)sUnit2Name);
+
 	cr().seti(b,"type",pi->m_nTypeID);
-	cr().sets(b,"rendered",ppMsg);
+	cr().sets(b,"rendered",sMsg);
 	cr().seti(b,"unit",pMsg->m_pUnit1->id());
 	cr().seti(b,"amount",pMsg->m_nNumber);
 	cr().sets(b,"resource",CCR::English2German(pMsg->m_sObjectName));
@@ -138,10 +193,12 @@ BOOL receive_msg_attr(block *b, CMessage * pMsg, TMsgInfo * pi)
 
 	CString sReceiverName(pMsg->m_pUnit1->outputName());
 	CString sGiverName(pMsg->m_pUnit2->outputName());
-	const char *ppMsg=_msg(pi->m_nTxtIndex,(LPCSTR)sGiverName,pMsg->m_nNumber,(LPCSTR)CCR::German2English(pMsg->m_sObjectName),(LPCSTR)sReceiverName);
+	CString sMsg=_msg(pi->m_nTxtIndex,(LPCSTR)sGiverName,pMsg->m_nNumber,(LPCSTR)CCR::German2English(pMsg->m_sObjectName),(LPCSTR)sReceiverName);
+	if (renderedIsBareKeyword(pi->m_nTxtIndex,sMsg))
+		sMsg = renderedFallback(pi->m_nTxtIndex, "%s gives %d %s to %s.",(LPCSTR)sGiverName,pMsg->m_nNumber,(LPCSTR)CCR::German2English(pMsg->m_sObjectName),(LPCSTR)sReceiverName);
 
 	cr().seti(b,"type",pi->m_nTypeID);
-	cr().sets(b,"rendered",ppMsg);
+	cr().sets(b,"rendered",sMsg);
 	cr().seti(b,"unit",pMsg->m_pUnit2->id());
 	cr().seti(b,"amount",pMsg->m_nNumber);
 	cr().sets(b,"resource",CCR::English2German(pMsg->m_sObjectName));
@@ -165,6 +222,13 @@ BOOL earn_msg_attr(block *b, CMessage * pMsg, TMsgInfo * pi, int nMode)
 		sMsg = _msg(pi->m_nTxtIndex,(LPCSTR)sUnit1Name,pMsg->m_nNumber,(LPCSTR)sReg1Name);
 	else
 		sMsg = _msg(CRMSGOF_EARN,(LPCSTR)sUnit1Name,pMsg->m_nNumber,pMsg->m_nNumberWanted,(LPCSTR)sReg1Name);
+	if (renderedIsBareKeyword(pi->m_nTxtIndex,sMsg))
+	{
+		if (pMsg->m_nNumber == pMsg->m_nNumberWanted)
+			sMsg = renderedFallback(pi->m_nTxtIndex, "%s earns %d silver in %s.",(LPCSTR)sUnit1Name,pMsg->m_nNumber,(LPCSTR)sReg1Name);
+		else
+			sMsg = renderedFallback(CRMSGOF_EARN, "%s earns %d of %d silver in %s.",(LPCSTR)sUnit1Name,pMsg->m_nNumber,pMsg->m_nNumberWanted,(LPCSTR)sReg1Name);
+	}
 
 	int ni1[3];
 	for (int i=0;i<3;i++) ni1[i]=0;
@@ -200,7 +264,12 @@ BOOL transport_msg_attr(block *b, CMessage * pMsg, TMsgInfo * pi)
 	ni2[0]=pMsg->m_pRegion2->x(); ni2[1]=pMsg->m_pRegion2->y();
 
 	cr().seti(b,"type",pi->m_nTypeID);
-	cr().sets(b,"rendered",_msg(pi->m_nTxtIndex,(LPCSTR)sUnit1Name,(LPCSTR)sUnit2Name,(LPCSTR)sReg1Name,(LPCSTR)sReg2Name));
+	{
+		CString sMsg = _msg(pi->m_nTxtIndex,(LPCSTR)sUnit1Name,(LPCSTR)sUnit2Name,(LPCSTR)sReg1Name,(LPCSTR)sReg2Name);
+		if (renderedIsBareKeyword(pi->m_nTxtIndex,sMsg))
+			sMsg = renderedFallback(pi->m_nTxtIndex, "%s transports %s from %s to %s.",(LPCSTR)sUnit1Name,(LPCSTR)sUnit2Name,(LPCSTR)sReg1Name,(LPCSTR)sReg2Name);
+		cr().sets(b,"rendered",sMsg);
+	}
 	cr().seti(b,"unit",pMsg->m_pUnit1->id());
 	cr().seti(b,"target",pMsg->m_pUnit2->id());
 	cr().setints(b,"start",ni1,3);
@@ -225,7 +294,12 @@ BOOL study_msg_attr(block *b, CMessage * pMsg, TMsgInfo * pi)
 	ni1[0]=pMsg->m_pRegion1->x(); ni1[1]=pMsg->m_pRegion1->y();
 
 	cr().seti(b,"type",pi->m_nTypeID);
-	cr().sets(b,"rendered",_msg(pi->m_nTxtIndex,(LPCSTR)sUnit1Name,pMsg->m_nNumber,(LPCSTR)sReg1Name,(LPCSTR)CCR::German2English(pMsg->m_sObjectName)));
+	{
+		CString sMsg = _msg(pi->m_nTxtIndex,(LPCSTR)sUnit1Name,pMsg->m_nNumber,(LPCSTR)sReg1Name,(LPCSTR)CCR::German2English(pMsg->m_sObjectName));
+		if (renderedIsBareKeyword(pi->m_nTxtIndex,sMsg))
+			sMsg = renderedFallback(pi->m_nTxtIndex, "%s studies %s in %s for %d silver.",(LPCSTR)sUnit1Name,(LPCSTR)CCR::German2English(pMsg->m_sObjectName),(LPCSTR)sReg1Name,pMsg->m_nNumber);
+		cr().sets(b,"rendered",sMsg);
+	}
 	cr().seti(b,"unit",pMsg->m_pUnit1->id());
 	cr().setints(b,"region",ni1,3);
 	cr().seti(b,"cost",pMsg->m_nNumber);
@@ -246,7 +320,12 @@ BOOL teach_msg_attr(block *b, CMessage * pMsg, TMsgInfo * pi)
 	CString sUnit2Name(pMsg->m_pUnit2->outputName());
 
 	cr().seti(b,"type",pi->m_nTypeID);
-	cr().sets(b,"rendered",_msg(pi->m_nTxtIndex,(LPCSTR)sUnit1Name,(LPCSTR)sUnit2Name,(LPCSTR)CCR::German2English(pMsg->m_sObjectName),pMsg->m_nNumber));
+	{
+		CString sMsg = _msg(pi->m_nTxtIndex,(LPCSTR)sUnit1Name,(LPCSTR)sUnit2Name,(LPCSTR)CCR::German2English(pMsg->m_sObjectName),pMsg->m_nNumber);
+		if (renderedIsBareKeyword(pi->m_nTxtIndex,sMsg))
+			sMsg = renderedFallback(pi->m_nTxtIndex, "%s teaches %s %s.",(LPCSTR)sUnit1Name,(LPCSTR)sUnit2Name,(LPCSTR)CCR::German2English(pMsg->m_sObjectName));
+		cr().sets(b,"rendered",sMsg);
+	}
 	cr().seti(b,"teacher",pMsg->m_pUnit1->id());
 	cr().seti(b,"student",pMsg->m_pUnit2->id());
 	cr().sets(b,"skill",CCR::English2German(pMsg->m_sObjectName,TRUE));
@@ -267,7 +346,12 @@ BOOL taught_msg_attr(block *b, CMessage * pMsg, TMsgInfo * pi)
 	CString sUnit2Name(pMsg->m_pUnit2->outputName());
 
 	cr().seti(b,"type",pi->m_nTypeID);
-	cr().sets(b,"rendered",_msg(pi->m_nTxtIndex,(LPCSTR)sUnit1Name,(LPCSTR)sUnit2Name,(LPCSTR)CCR::German2English(pMsg->m_sObjectName)));
+	{
+		CString sMsg = _msg(pi->m_nTxtIndex,(LPCSTR)sUnit1Name,(LPCSTR)sUnit2Name,(LPCSTR)CCR::German2English(pMsg->m_sObjectName));
+		if (renderedIsBareKeyword(pi->m_nTxtIndex,sMsg))
+			sMsg = renderedFallback(pi->m_nTxtIndex, "%s is taught %s by %s.",(LPCSTR)sUnit1Name,(LPCSTR)CCR::German2English(pMsg->m_sObjectName),(LPCSTR)sUnit2Name);
+		cr().sets(b,"rendered",sMsg);
+	}
 	cr().seti(b,"teacher",pMsg->m_pUnit1->id());
 	cr().seti(b,"student",pMsg->m_pUnit2->id());
 	cr().sets(b,"skill",CCR::English2German(pMsg->m_sObjectName,TRUE));
@@ -293,7 +377,12 @@ BOOL research_msg_attr(block *b, CMessage * pMsg, TMsgInfo * pi)
 	ni1[0]=pMsg->m_pRegion1->x(); ni1[1]=pMsg->m_pRegion1->y();
 
 	cr().seti(b,"type",pi->m_nTypeID);
-	cr().sets(b,"rendered",_msg(pi->m_nTxtIndex,(LPCSTR)sUnit1Name,(LPCSTR)sHerbName,(LPCSTR)sRegionName));
+	{
+		CString sMsg = _msg(pi->m_nTxtIndex,(LPCSTR)sUnit1Name,(LPCSTR)sHerbName,(LPCSTR)sRegionName);
+		if (renderedIsBareKeyword(pi->m_nTxtIndex,sMsg))
+			sMsg = renderedFallback(pi->m_nTxtIndex, "%s finds %s in %s.",(LPCSTR)sUnit1Name,(LPCSTR)CCR::German2English(pMsg->m_sObjectName),(LPCSTR)sRegionName);
+		cr().sets(b,"rendered",sMsg);
+	}
 	cr().seti(b,"unit",pMsg->m_pUnit1->id());
 	cr().sets(b,"amount","sehr viele"); //bcp de - pipo
 	cr().sets(b,"herb",(LPCSTR)CCR::English2German(pMsg->m_sObjectName));
@@ -317,7 +406,12 @@ BOOL makeherb_msg_attr(block *b, CMessage * pMsg, TMsgInfo * pi)
 	ni1[0]=pMsg->m_pRegion1->x(); ni1[1]=pMsg->m_pRegion1->y();
 
 	cr().seti(b,"type",pi->m_nTypeID);
-	cr().sets(b,"rendered",_msg(pi->m_nTxtIndex,(LPCSTR)sUnit1Name,(LPCSTR)sRegionName,pMsg->m_nNumber,(LPCSTR)CCR::German2English(pMsg->m_sObjectName)));
+	{
+		CString sMsg = _msg(pi->m_nTxtIndex,(LPCSTR)sUnit1Name,(LPCSTR)sRegionName,pMsg->m_nNumber,(LPCSTR)CCR::German2English(pMsg->m_sObjectName));
+		if (renderedIsBareKeyword(pi->m_nTxtIndex,sMsg))
+			sMsg = renderedFallback(pi->m_nTxtIndex, "%s makes %d %s in %s.",(LPCSTR)sUnit1Name,pMsg->m_nNumber,(LPCSTR)CCR::German2English(pMsg->m_sObjectName),(LPCSTR)sRegionName);
+		cr().sets(b,"rendered",sMsg);
+	}
 	cr().seti(b,"unit",pMsg->m_pUnit1->id());
 	cr().setints(b,"region",ni1,3);
 	cr().seti(b,"amount",pMsg->m_nNumber);
@@ -339,7 +433,12 @@ BOOL build_msg_attr(block *b, CMessage * pMsg, TMsgInfo * pi)
 	if (!pMsg->m_pContainer->isBuilding()) sType="ship";
 
 	cr().seti(b,"type",pi->m_nTypeID);
-	cr().sets(b,"rendered",_msg(pi->m_nTxtIndex,(LPCSTR)sUnit1Name,pMsg->m_nNumber,(LPCSTR)sContainerName));
+	{
+		CString sMsg = _msg(pi->m_nTxtIndex,(LPCSTR)sUnit1Name,pMsg->m_nNumber,(LPCSTR)sContainerName);
+		if (renderedIsBareKeyword(pi->m_nTxtIndex,sMsg))
+			sMsg = renderedFallback(pi->m_nTxtIndex, "%s builds %s to size %d.",(LPCSTR)sUnit1Name,(LPCSTR)sContainerName,pMsg->m_nNumber);
+		cr().sets(b,"rendered",sMsg);
+	}
 	cr().seti(b,"unit",pMsg->m_pUnit1->id());
 	cr().seti(b,"size",pMsg->m_nNumber);
 	cr().seti(b,sType,pMsg->m_pContainer->id());
@@ -365,7 +464,12 @@ BOOL sail_msg_attr(block *b, CMessage * pMsg, TMsgInfo * pi)
 	ni2[0]=pMsg->m_pRegion2->x(); ni2[1]=pMsg->m_pRegion2->y();
 
 	cr().seti(b,"type",pi->m_nTypeID);
-	cr().sets(b,"rendered",_msg(pi->m_nTxtIndex,(LPCSTR)sContainerName,(LPCSTR)sReg1Name,(LPCSTR)sReg2Name));
+	{
+		CString sMsg = _msg(pi->m_nTxtIndex,(LPCSTR)sContainerName,(LPCSTR)sReg1Name,(LPCSTR)sReg2Name);
+		if (renderedIsBareKeyword(pi->m_nTxtIndex,sMsg))
+			sMsg = renderedFallback(pi->m_nTxtIndex, "%s sails from %s to %s.",(LPCSTR)sContainerName,(LPCSTR)sReg1Name,(LPCSTR)sReg2Name);
+		cr().sets(b,"rendered",sMsg);
+	}
 	cr().seti(b,"ship",pMsg->m_pContainer->id());
 	cr().setints(b,"from",ni1,3);
 	cr().setints(b,"to",ni2,3);
@@ -387,6 +491,13 @@ BOOL produce_msg_attr(block *b, CMessage * pMsg, TMsgInfo * pi)
 		sMsg = _msg(pi->m_nTxtIndex,(LPCSTR)sUnit1Name,(LPCSTR)sReg1Name,pMsg->m_nNumber,(LPCSTR)CCR::German2English(pMsg->m_sObjectName));
 	else
 		sMsg = _msg(CRMSGOF_PRODUCE,(LPCSTR)sUnit1Name,(LPCSTR)sReg1Name,pMsg->m_nNumber,pMsg->m_nNumberWanted,(LPCSTR)CCR::German2English(pMsg->m_sObjectName));
+	if (renderedIsBareKeyword(pi->m_nTxtIndex,sMsg))
+	{
+		if (pMsg->m_nNumber==pMsg->m_nNumberWanted)
+			sMsg = renderedFallback(pi->m_nTxtIndex, "%s produces %d %s in %s.",(LPCSTR)sUnit1Name,pMsg->m_nNumber,(LPCSTR)CCR::German2English(pMsg->m_sObjectName),(LPCSTR)sReg1Name);
+		else
+			sMsg = renderedFallback(CRMSGOF_PRODUCE, "%s produces %d of %d %s in %s.",(LPCSTR)sUnit1Name,pMsg->m_nNumber,pMsg->m_nNumberWanted,(LPCSTR)CCR::German2English(pMsg->m_sObjectName),(LPCSTR)sReg1Name);
+	}
 
 	int ni1[3];
 	for (int i=0;i<3;i++) ni1[i]=0;
@@ -414,6 +525,8 @@ BOOL pay_msg_attr(block *b, CMessage * pMsg, TMsgInfo * pi)
 	CString sUnit1Name(pMsg->m_pUnit1->outputName());
 	CString sBuildingName(pMsg->m_pContainer->outputName());
 	CString sMsg(_msg(pi->m_nTxtIndex,(LPCSTR)sUnit1Name,(LPCSTR)sBuildingName));
+	if (renderedIsBareKeyword(pi->m_nTxtIndex,sMsg))
+		sMsg = renderedFallback(pi->m_nTxtIndex, "%s pays for %s.",(LPCSTR)sUnit1Name,(LPCSTR)sBuildingName);
 
 	cr().seti(b,"type",pi->m_nTypeID);
 	cr().sets(b,"rendered",sMsg);
@@ -431,6 +544,8 @@ BOOL buy_msg_attr(block *b, CMessage * pMsg, TMsgInfo * pi)
 
 	CString sUnit1Name(pMsg->m_pUnit1->outputName());
 	CString sMsg(_msg(pi->m_nTxtIndex,(LPCSTR)sUnit1Name,pMsg->m_nNumber,(LPCSTR)CCR::German2English(pMsg->m_sObjectName)));
+	if (renderedIsBareKeyword(pi->m_nTxtIndex,sMsg))
+		sMsg = renderedFallback(pi->m_nTxtIndex, "%s buys %d %s.",(LPCSTR)sUnit1Name,pMsg->m_nNumber,(LPCSTR)CCR::German2English(pMsg->m_sObjectName));
 
 	cr().seti(b,"type",pi->m_nTypeID);
 	cr().sets(b,"rendered",sMsg);
@@ -449,6 +564,8 @@ BOOL sell_msg_attr(block *b, CMessage * pMsg, TMsgInfo * pi)
 
 	CString sUnit1Name(pMsg->m_pUnit1->outputName());
 	CString sMsg(_msg(pi->m_nTxtIndex,(LPCSTR)sUnit1Name,pMsg->m_nNumber,(LPCSTR)CCR::German2English(pMsg->m_sObjectName)));
+	if (renderedIsBareKeyword(pi->m_nTxtIndex,sMsg))
+		sMsg = renderedFallback(pi->m_nTxtIndex, "%s sells %d %s.",(LPCSTR)sUnit1Name,pMsg->m_nNumber,(LPCSTR)CCR::German2English(pMsg->m_sObjectName));
 
 	cr().seti(b,"type",pi->m_nTypeID);
 	cr().sets(b,"rendered",sMsg);
@@ -467,6 +584,8 @@ BOOL promote_msg_attr(block *b, CMessage * pMsg, TMsgInfo * pi)
 
 	CString sUnit1Name(pMsg->m_pUnit1->outputName());
 	CString sMsg(_msg(pi->m_nTxtIndex,(LPCSTR)sUnit1Name,pMsg->m_nNumber));
+	if (renderedIsBareKeyword(pi->m_nTxtIndex,sMsg))
+		sMsg = renderedFallback(pi->m_nTxtIndex, "%s is promoted for %d silver.",(LPCSTR)sUnit1Name,pMsg->m_nNumber);
 
 	cr().seti(b,"type",pi->m_nTypeID);
 	cr().sets(b,"rendered",sMsg);
@@ -484,6 +603,8 @@ BOOL paybuy_msg_attr(block *b, CMessage * pMsg, TMsgInfo * pi)
 
 	CString sUnit1Name(pMsg->m_pUnit1->outputName());
 	CString sMsg(_msg(pi->m_nTxtIndex,(LPCSTR)sUnit1Name,pMsg->m_nNumber));
+	if (renderedIsBareKeyword(pi->m_nTxtIndex,sMsg))
+		sMsg = renderedFallback(pi->m_nTxtIndex, "%s pays %d silver.",(LPCSTR)sUnit1Name,pMsg->m_nNumber);
 
 	cr().seti(b,"type",pi->m_nTypeID);
 	cr().sets(b,"rendered",sMsg);
@@ -501,6 +622,8 @@ BOOL uses_msg_attr(block *b, CMessage * pMsg, TMsgInfo * pi)
 
 	CString sUnit1Name(pMsg->m_pUnit1->outputName());
 	CString sMsg(_msg(pi->m_nTxtIndex,(LPCSTR)sUnit1Name,CCR::German2English(pMsg->m_sObjectName)));
+	if (renderedIsBareKeyword(pi->m_nTxtIndex,sMsg))
+		sMsg = renderedFallback(pi->m_nTxtIndex, "%s uses %s.",(LPCSTR)sUnit1Name,(LPCSTR)CCR::German2English(pMsg->m_sObjectName));
 
 	cr().seti(b,"type",pi->m_nTypeID);
 	cr().sets(b,"rendered",sMsg);

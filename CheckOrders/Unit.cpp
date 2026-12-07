@@ -43,7 +43,7 @@
 //#define CHKUNIT if (0)
 #define BKPTUNIT {int zzzzzz=1;}
 
-BOOL CUnit::s_bShow_lbs_details = FALSE;
+BOOL CUnit::s_bShow_lbs_details = TRUE;
 
 static CUnitList s_soonHeroes(FALSE);
 static CUnitList s_attackers(FALSE);
@@ -124,50 +124,65 @@ CString CUnit::sEffectNames[EFT_MAX] =
 	EN_POTION_PEASANT_BLOOD
 };
 
+// Per-item material cost, matching the server construction data.
+// Arguments: silver, wood (log), stone, iron, mallorn, laen, adamantium.
+static t_cost mkcost(int silver, int woods, int stones, int iron, int mallorn=0, int laen=0, int adamantium=0)
+{
+	t_cost c;
+	c.silver = silver;
+	c.woods = woods;
+	c.stones = stones;
+	c.iron = iron;
+	c.mallorn = mallorn;
+	c.laen = laen;
+	c.adamantium = adamantium;
+	return c;
+}
+
 TUTItemInfo CUnit::s_armourItems[AR_NBMAX] = 
 {
-	TUTItemInfo(EN_CHAINMAIL,SK_ARMOURSMITHING),
-	TUTItemInfo(EN_PLATEMAIL,SK_ARMOURSMITHING),
-	TUTItemInfo(EN_SHIELD,SK_ARMOURSMITHING),
-	TUTItemInfo(EN_LAEN_MAIL,SK_ARMOURSMITHING),
-	TUTItemInfo(EN_LAEN_SHIELD,SK_ARMOURSMITHING)
+	TUTItemInfo(EN_CHAINMAIL,SK_ARMOURSMITHING,3,mkcost(0,0,0,3)),
+	TUTItemInfo(EN_PLATEMAIL,SK_ARMOURSMITHING,4,mkcost(0,0,0,5)),
+	TUTItemInfo(EN_SHIELD,SK_ARMOURSMITHING,2,mkcost(0,0,0,1)),
+	TUTItemInfo(EN_LAEN_MAIL,SK_ARMOURSMITHING,9,mkcost(0,0,0,0,0,3)),
+	TUTItemInfo(EN_LAEN_SHIELD,SK_ARMOURSMITHING,7,mkcost(0,0,0,0,0,1))
 };
 
 TUTItemInfo CUnit::s_weapons[WP_NBMAX] = 
 {
-	TUTItemInfo(EN_SWORD,SK_WEAPONSMITHING),
-	TUTItemInfo(EN_AXE,SK_WEAPONSMITHING),
-	TUTItemInfo(EN_ADAMANTIUM_AXE,SK_WEAPONSMITHING),
-	TUTItemInfo(EN_CLAYMORE,SK_WEAPONSMITHING),
-	TUTItemInfo(EN_RUSTY_SWORD,SK_WEAPONSMITHING),
-	TUTItemInfo(EN_LAEN_SWORD,SK_WEAPONSMITHING),
-	TUTItemInfo(EN_FLAMING_SWORD,SK_NONE),
-	TUTItemInfo(EN_SPEAR,SK_WEAPONSMITHING),
-	TUTItemInfo(EN_HALBERD,SK_WEAPONSMITHING),
-	TUTItemInfo(EN_LANCE,SK_WEAPONSMITHING),
-	TUTItemInfo(EN_MALLORNSPEAR,SK_WEAPONSMITHING),
-	TUTItemInfo(EN_CROSSBOW,SK_WEAPONSMITHING),
-	TUTItemInfo(EN_MALLORNCROSSBOW,SK_WEAPONSMITHING),
-	TUTItemInfo(EN_BOW,SK_WEAPONSMITHING),
-	TUTItemInfo(EN_MALLORNBOW,SK_WEAPONSMITHING),
-	TUTItemInfo(EN_ELVENBOW,SK_WEAPONSMITHING),
-	TUTItemInfo(EN_CATAPULT,SK_CATAPULT)
+	TUTItemInfo(EN_SWORD,SK_WEAPONSMITHING,3,mkcost(0,0,0,1)),
+	TUTItemInfo(EN_AXE,SK_WEAPONSMITHING,3,mkcost(0,1,0,1)),
+	TUTItemInfo(EN_ADAMANTIUM_AXE,SK_WEAPONSMITHING,8,mkcost(0,1,0,0,0,0,1)),
+	TUTItemInfo(EN_CLAYMORE,SK_WEAPONSMITHING,4,mkcost(0,0,0,2)),
+	TUTItemInfo(EN_RUSTY_SWORD,SK_WEAPONSMITHING,1,mkcost(0,0,0,1)),
+	TUTItemInfo(EN_LAEN_SWORD,SK_WEAPONSMITHING,8,mkcost(0,0,0,0,0,1)),
+	TUTItemInfo(EN_FLAMING_SWORD,SK_NONE,1),
+	TUTItemInfo(EN_SPEAR,SK_WEAPONSMITHING,2,mkcost(0,1,0,0)),
+	TUTItemInfo(EN_HALBERD,SK_WEAPONSMITHING,3,mkcost(0,2,0,1)),
+	TUTItemInfo(EN_LANCE,SK_WEAPONSMITHING,2,mkcost(0,2,0,0)),
+	TUTItemInfo(EN_MALLORNSPEAR,SK_WEAPONSMITHING,5,mkcost(0,0,0,0,1)),
+	TUTItemInfo(EN_CROSSBOW,SK_WEAPONSMITHING,3,mkcost(0,1,0,0)),
+	TUTItemInfo(EN_MALLORNCROSSBOW,SK_WEAPONSMITHING,5,mkcost(0,0,0,0,1)),
+	TUTItemInfo(EN_BOW,SK_WEAPONSMITHING,2,mkcost(0,1,0,0)),
+	TUTItemInfo(EN_MALLORNBOW,SK_WEAPONSMITHING,5,mkcost(0,0,0,0,1)),
+	TUTItemInfo(EN_ELVENBOW,SK_WEAPONSMITHING,5,mkcost(0,0,0,0,2)),
+	TUTItemInfo(EN_CATAPULT,SK_CATAPULT,5,mkcost(0,10,0,0))
 };
 
 TUTItemInfo CUnit::s_items[IT_NBMAX] = 
 {
-	TUTItemInfo(EN_SILVER),
-	TUTItemInfo(EN_WOOD,SK_FORESTRY),
-	TUTItemInfo(EN_STONE,SK_QUARRYING),
-	TUTItemInfo(EN_IRON,SK_MINING),
-	TUTItemInfo(EN_HORSE,SK_TAMING),
-	TUTItemInfo(EN_MALLORN,SK_FORESTRY),
-	TUTItemInfo(EN_LAEN,SK_MINING),
-	TUTItemInfo(EN_CART,SK_CARTMAKING),
-	TUTItemInfo(EN_CATAPULT,SK_CARTMAKING),
-	TUTItemInfo(EN_CATAPULT_AMMUNITION,SK_QUARRYING),
-	TUTItemInfo(EN_SEED,SK_HERBALISM),
-	TUTItemInfo(EN_ADAMANTIUM)
+	TUTItemInfo(EN_SILVER,SK_NONE,0),
+	TUTItemInfo(EN_WOOD,SK_FORESTRY,1),
+	TUTItemInfo(EN_STONE,SK_QUARRYING,1),
+	TUTItemInfo(EN_IRON,SK_MINING,1),
+	TUTItemInfo(EN_HORSE,SK_TAMING,1),
+	TUTItemInfo(EN_MALLORN,SK_FORESTRY,2),
+	TUTItemInfo(EN_LAEN,SK_MINING,7),
+	TUTItemInfo(EN_CART,SK_CARTMAKING,1,mkcost(0,5,0,0)),
+	TUTItemInfo(EN_CATAPULT,SK_CARTMAKING,5,mkcost(0,10,0,0)),
+	TUTItemInfo(EN_CATAPULT_AMMUNITION,SK_QUARRYING,3,mkcost(0,0,1,0)),
+	TUTItemInfo(EN_SEED,SK_HERBALISM,3),
+	TUTItemInfo(EN_ADAMANTIUM,SK_NONE,0)
 };
 
 BOOL CUnit::s_bCheckings = FALSE;
@@ -302,6 +317,8 @@ CUnit::CUnit(block * cr_unit, eID nID, CRegion * pRegion):
 	SetXY(nX,nY);
 	
 	cr_retrieveBasicInfos();
+	if (!IsTemp())
+		SetAliveStatus(ALIVE_USER_UNIT);
 
 	init();
 
@@ -329,6 +346,7 @@ void CUnit::init()
 	m_nNbTrollBelts = -1;
 	m_nNbHorses = -1;
 	m_nNbElvenHorses = -1;
+	m_nNbFairyBoots = -1;
 	m_nNbCarts = -1;
 	m_nNbRingsQuickFingers = -1;
 	m_bTaught = FALSE;
@@ -338,6 +356,12 @@ void CUnit::init()
 	m_bHeroes = FALSE;
 	m_bPromotion = FALSE;
 	m_nMoveStatus=MOVESTATUS_NOMOVE;
+	m_moveInfos.m_nCount=0;
+	m_moveInfos.m_bRouting=FALSE;
+	m_moveInfos.m_bPauseInRoute=FALSE;
+	m_moveInfos.m_bUseRoads=FALSE;
+	m_moveInfos.m_nRoutingIndex=0;
+	for (int i=0;i<NBMAXMOVE;i++) m_moveInfos.moves[i]=CPoint(0,0);
 	m_carried = NULL;
 	m_pCarrier=NULL;
 	m_pRider=NULL;
@@ -538,7 +562,7 @@ BOOL CUnit::checkOrder(const char *sOrder, int this_command) {
 		if ((i==K_FOLLOW && this_command!=K_FOLLOW) || (i!=K_FOLLOW && this_command==K_FOLLOW))
 			return TRUE;		//CONSEQUENCE is only trigger
 
-		return _warning(UNITALREADYHASLONGORDERS, 1, 0, longOrder());
+		return _warning(UNITALREADYHASLONGORDERS, 1, outputName(), 0, longOrder());
 	}
 	return setLongOrder(sOrder);
 }
@@ -663,6 +687,15 @@ int CUnit::nbElvenHorses()
 
 	if (m_nNbElvenHorses==-1) m_nNbElvenHorses = nbItems(ID_UNKNOWN,EN_ELVEN_HORSE);
 	return m_nNbElvenHorses;
+}
+
+int CUnit::nbFairyBoots()
+{
+	CHKUNIT
+	BKPTUNIT
+
+	if (m_nNbFairyBoots==-1) m_nNbFairyBoots = nbItems(ID_UNKNOWN,EN_FAIRY_BOOTS);
+	return m_nNbFairyBoots;
 }
 
 int CUnit::nbCarts()
@@ -1215,7 +1248,6 @@ int CUnit::nbEffects(const char *pEffectName)
 	
 	if (beffects)
 	{
-
 		entry * e = beffects->entries;
 		while (e) {
 			CString s = e->data.cp;
@@ -1225,7 +1257,7 @@ int CUnit::nbEffects(const char *pEffectName)
 				// bug here
 				char sc[255];
 				strcpy_s(sc,255,(LPCSTR)s);
-				if (sscanf_s(sc,"%d",&nNb,sizeof(int))>0)
+				if (sscanf_s(sc,"%d",&nNb)>0)
 					return nNb;
 			}
 			e = e->next;
@@ -1506,8 +1538,15 @@ int CUnit::addTeacher(CUnit * pTeacher, int & nbTaught, int & nStudentSkillLevel
 	if (m_nLives<ALIVE_USER_CRUNIT)
 	{
 		if (IsTemp())
-			return _warning(RECRUITMUSTLEARN,6,pTeacher->outputName());
-		retrieveFaction();
+		{
+			// A recruited unit does not have to learn: moving, riding, working
+			// or any other long order also uses its turn. Only warn when it has
+			// no long order at all, because then the teacher's effort is wasted.
+			if (IsRecruited() && !HasLongOrder())
+				return _warning(RECRUITMUSTLEARNORMOVEORWORK,6,pTeacher->outputName());
+		}
+		else
+			retrieveFaction();
 	}
 
 	int nbPersons = people();
@@ -1570,6 +1609,13 @@ BOOL CUnit::OnMove()
 		pRegionTo->AddNbPersons(m_nPeople);
 		SetRegionTo(pRegionTo);
 		pRegionTo->AddUnit(this);
+
+		if (m_carried)
+		{
+			POSITION pos = m_carried->GetHeadPosition();
+			while (pos)
+				m_carried->GetNext(pos)->onCarriedByHorse(this,m_moveInfos);
+		}
 	}
 
 	return (toRegion()!=NULL);
@@ -1750,7 +1796,7 @@ BOOL CUnit::OnMoveOrder(const TMoveInfo & moveinfos)
 		m_moveInfos.moves[i] = moveinfos.moves[i];
 	int nIndex = moveinfos.m_nCount;
 	if (moveinfos.m_bRouting) nIndex = moveinfos.m_nRoutingIndex;
-	SetMoveStatus(MOVESTATUS_BYHIMSELF);	// déplace lui-même
+	SetMoveStatus(MOVESTATUS_BYHIMSELF);
 	SetXY(moveinfos.moves[nIndex].x,moveinfos.moves[nIndex].y);
 	s_movers.AddTail(this);
 	return TRUE;
@@ -1958,23 +2004,35 @@ BOOL CUnit::moneyToRegion(BOOL bConsumeUpkeep) const
 	return TRUE;
 }
 
+void CUnit::setStarvingStatus(BOOL bStarving)
+{
+	CHKUNIT
+	BKPTUNIT
+
+	m_nStarvingStatus=bStarving?1:0;
+}
+
 BOOL CUnit::SpendUpkeepCost(int & nNeededMoney)
 {
 	CHKUNIT
 	BKPTUNIT
 
-	if (!isAlive()) 
+	setStarvingStatus(FALSE);
+	if ((IsTemp() && !IsRecruited()) || isDemon() || m_nLives==ALIVE_ILLUSION)
+	{
+		nNeededMoney=0;
 		return TRUE;
+	}
 
-	BOOL bRes = TRUE;
-	nNeededMoney = upkeepCost();
-	m_money.m_nMoney-= nNeededMoney;
+	nNeededMoney=upkeepCost();
+	m_money.m_nMoney-=nNeededMoney;
 	if (m_money.m_nMoney < 0)
 	{
-		nNeededMoney = min(nNeededMoney,-m_money.m_nMoney);
+		nNeededMoney=-m_money.m_nMoney;
 		return FALSE;
 	}
-	nNeededMoney = 0;
+
+	nNeededMoney=0;
 	return TRUE;
 }
 
@@ -2930,11 +2988,14 @@ BOOL CUnit::onRecruit(int nbPersons, CUnit *pRecruiter)
 		// return _error();
 	}
 
-	if (!m_sShortName.CompareNoCase("TEMP thjz"))
-		int hhyyuu=1;
-
 	m_pRecruiter = pRecruiter;
 	spendMoney(nbPersons*m_pFaction->RecruitCost(),TRUE);
+	if (pRecruiter)
+	{
+		CBuilding * pRecruiterBuilding = pRecruiter->building();
+		if (pRecruiterBuilding)
+			setIsInBuilding(pRecruiterBuilding->id(),0);
+	}
 	if (!r) 
 		return errormsg("CUnit::onRecruit: region not found for %s",outputName());
 	addPeople(nbPersons);
@@ -3229,8 +3290,12 @@ BOOL CUnit::onCheckMoveOnLand()
 	// with road:by horse max=3, by foot max=2
 	if (nNbMoves>=4  && (!IsOnShip() || !IsCaptain()))
 	{
-		_error(UNITMOVESTOOFAR,"");
-		nNbMoves = 3;
+		BOOL bFairyBootRoad = nbHorses()==0 && nbFairyBoots()>=people() && m_moveInfos.m_bUseRoads;
+		if (!bFairyBootRoad)
+		{
+			_error(UNITMOVESTOOFAR,"");
+			nNbMoves = 3;
+		}
 	}
 	else
 	if (nNbMoves>=2 && IsOnShip() && !IsCaptain())
@@ -3415,12 +3480,22 @@ BOOL CUnit::onCheckBeforeMove()
 				nNbM--;
 			if (nNbM >= 2 && m_nNbHorses==0)
 			{
-				nNbMoves = 2;
-				m_moveInfos.m_bUseRoads = moveUsingRoads(nNbMoves); // update
-				if (!m_moveInfos.m_bUseRoads) 
-					nNbMoves = 1;
-				if (!m_moveInfos.m_bRouting || m_moveInfos.m_bPauseInRoute)
-					_error(UNITMOVESTOOFAR," (no horse)");
+				BOOL bFairyBoots = nbFairyBoots() >= people();
+				if (bFairyBoots)
+				{
+					int nMaxBootMoves = m_moveInfos.m_bUseRoads ? 4 : 2;
+					if (nNbMoves > nMaxBootMoves)
+						nNbMoves = nMaxBootMoves;
+				}
+				else
+				{
+					nNbMoves = 2;
+					m_moveInfos.m_bUseRoads = moveUsingRoads(nNbMoves); // update
+					if (!m_moveInfos.m_bUseRoads) 
+						nNbMoves = 1;
+					if (!m_moveInfos.m_bRouting || m_moveInfos.m_bPauseInRoute)
+						_error(UNITMOVESTOOFAR," (no horse)");
+				}
 			}
 		}
 
@@ -3431,8 +3506,12 @@ BOOL CUnit::onCheckBeforeMove()
 	// with road:by horse max=3, by foot max=2
 	if (nNbMoves>=4  && (!IsOnShip() || !IsCaptain()))
 	{
-		_error(UNITMOVESTOOFAR,"");
-		nNbMoves = 3;
+		BOOL bFairyBootRoad = nbHorses()==0 && nbFairyBoots()>=people() && m_moveInfos.m_bUseRoads;
+		if (!bFairyBootRoad)
+		{
+			_error(UNITMOVESTOOFAR,"");
+			nNbMoves = 3;
+		}
 	}
 	else
 	if (nNbMoves>=2 && IsOnShip() && !IsCaptain())
@@ -3601,11 +3680,6 @@ BOOL CUnit::onCheckAfterMove()
 			}
 			if (cr().toSave())
 				sMessagesList.Add(new CMessage(nMsgIndex, this, fromRegion(), NULL, toRegion(), pCrossedRegion));
-			if (m_carried)
-			{
-				POSITION pos = m_carried->GetHeadPosition();
-				while (pos)	m_carried->GetNext(pos)->onCarriedByHorse(this,m_moveInfos);
-			}
 		}
 	}
 
@@ -3630,13 +3704,16 @@ int CUnit::capacity(int nNbMoves, BOOL bOnRoad)
 
 	if (bOnRoad && nNbMoves>1) 
 		nNbMoves--;
+	// Fairy boots allow a 2-region move on foot without the usual
+	// "no load while walking fast" penalty: keep the normal carry capacity.
+	BOOL bFairyBoots = (nNbMoves==2 && nbFairyBoots()>=people());
 	int nbcarts=nbCarts();
 	int nbhorses=nbHorses();
 	// TO CHECK: can one man carry more than 1 trollbelt? supposed he cannot
 	int nbtrollbelts=min(people(),nbTrollBelts());
 	int ncc = nbcarts*CART_CAPACITY;
 	int nch = (nbhorses-2*nbcarts)*HORSE_CAPACITY;
-	int nr = ((nch+ncc)+(nNbMoves==2?-pRace->manWeight()*people():pRace->carryCapacity()*people()));
+	int nr = ((nch+ncc)+((nNbMoves==2 && !bFairyBoots)?-pRace->manWeight()*people():pRace->carryCapacity()*people()));
 	// for trollbelt: 50 * race capacity
 	if (nNbMoves==1)
 		nr+=nbtrollbelts*49*pRace->carryCapacity();
@@ -4286,8 +4363,13 @@ int CUnit::learntSkillLevel(BOOL bAfterLearn)
 	if (m_pLearntSkill) 
 	{
 		nlvl = max(level(CCR::English2German(m_pLearntSkill->name,TRUE), nlvl),0);
-		if (ni==ILRN_SKILL_AFTER && nlvl<=0)
-			nlvl=defaultSkillLevel(m_eLearntSkill);
+			if (ni==ILRN_SKILL_AFTER && nlvl<=0)
+			{
+				if (IsTemp() && IsRecruited() && m_bTaught)
+					nlvl=1;
+				else
+					nlvl=defaultSkillLevel(m_eLearntSkill);
+			}
 	}
 	m_nLearntSkillLevels[ni]=nlvl;
 	return m_nLearntSkillLevels[ni];
@@ -4385,6 +4467,8 @@ BOOL CUnit::onCheckMakers()
 {
 	CHKUNIT
 	BKPTUNIT
+	// fprintf(stderr, "[MAKER] %s type=%d utid=%d param=%d\n", outputName(), m_makeOrder.m_nUTType, m_makeOrder.m_nUTID, m_makeOrder.m_nParam);
+	// fflush(stderr);
 
 	if (m_makeOrder.m_nUTType==UT_BUILDING) 
 		return onCheckMakeBuilding();
@@ -4456,6 +4540,11 @@ BOOL CUnit::onCheckMakeBuilding()
 		}
 		return FALSE;
 	}
+	fprintf(stderr, "[BUILD] %s %s: people=%d masonry=%d minskill=%d current=%d possible=%d cost/p=%d,%d,%d,%d,%d,%d,%d\n",
+		outputName(), (LPCSTR)bname, nbPersons, level(SK_MASONRY), b?b->masonryMinSkill:0,
+		pBuilding->currentSize(), nExtendedSize,
+		bcost.silver, bcost.woods, bcost.stones, bcost.iron, bcost.mallorn, bcost.laen, bcost.adamantium);
+	fflush(stderr);
 	if (b && b->masonryMinSkill > 0) // not for castle
 	{
 		int nNeededSkill = b->masonryMinSkill * nExtendedSize;
@@ -4473,6 +4562,13 @@ BOOL CUnit::onCheckMakeBuilding()
 				_warning(CANUSEBUILDERFOROTHER,6,nbUnusedMen,pBuilding->infos()->name);
 		}
 	}
+	// Some building types have a hard size limit (harbour, academy, ...).
+	if (b && b->maxsize > 0)
+	{
+		int nRemaining = b->maxsize - pBuilding->currentSize();
+		if (nRemaining < nExtendedSize)
+			nExtendedSize = max(nRemaining,0);
+	}
 	if (m_makeOrder.m_nSize > 0)
 	{
 		if (nExtendedSize > m_makeOrder.m_nSize) 
@@ -4481,7 +4577,19 @@ BOOL CUnit::onCheckMakeBuilding()
 			_warning(CANNOTBUILDSOMUCH,4,(LPCSTR)bname, nExtendedSize, m_makeOrder.m_nSize);
 		nExtendedSize = min(nExtendedSize,m_makeOrder.m_nSize);
 	}	
+	if (nExtendedSize <= 0)
+	{
+		// Nothing can be built: max size reached or not enough masonry skill.
+		return FALSE;
+	}
 	build(bcost,nExtendedSize,bIsCastle);
+	if (bIsCastle)
+		fprintf(stderr, "[BUILD] %s builds %d %s: consumed stone=%d\n",outputName(),nExtendedSize,(LPCSTR)bname,nExtendedSize);
+	else
+		fprintf(stderr, "[BUILD] %s builds %d %s: consumed=%d,%d,%d,%d,%d,%d,%d\n",outputName(),nExtendedSize,(LPCSTR)bname,
+			bcost.silver*nExtendedSize,bcost.woods*nExtendedSize,bcost.stones*nExtendedSize,bcost.iron*nExtendedSize,
+			bcost.mallorn*nExtendedSize,bcost.laen*nExtendedSize,bcost.adamantium*nExtendedSize);
+	fflush(stderr);
 	if (m_pMadeBuilding)
 	{
 		m_pMadeBuilding->addExtendedSize(nExtendedSize);
@@ -4510,12 +4618,12 @@ BOOL CUnit::onCheckMakeRoad()
 // Forest 50
 /*
 GRENZE 1
-"Straße";typ
+"Straï¿½e";typ
 2;richtung
 20;prozent
 
 GRENZE 1
-"Straße";typ
+"Straï¿½e";typ
 5;richtung
 100;prozent
  *	
@@ -4573,6 +4681,8 @@ BOOL CUnit::onCheckMakeShip()
 	CShip * pShip = m_pMadeShip;
 	if (!pShip) return _error(UNKNOWNBUILDING,"ship",itob(m_makeOrder.m_nID));
 	const t_ship * tinf = pShip->infos();
+	// fprintf(stderr, "[SHIP] unit=%s ship=%s tinf=%s skill=%d size=%d\n", outputName(), pShip->fullName(), tinf?tinf->name:"NULL", tinf?tinf->shipcraftSkill:-1, tinf?tinf->size:-1);
+	// fflush(stderr);
 	int nExtendedSize = 0;
 	CString sLackItems("");
 
@@ -4647,6 +4757,17 @@ BOOL CUnit::onCheckMakePotion()
 	t_potion * inf = potionFromUTID(nUTID);
 	if (!inf) return errormsg("CUnit::onCheckMakePotion: internal error - bad UTID %d for %s",nUTID,outputName());
 	int nminskill = inf->nskill;
+	// fprintf(stderr, "[POTION] unit=%s utid=%d name=%s minskill=%d ingredients=%d\n",
+	// 	outputName(), nUTID, inf->name ? inf->name : "(unnamed)", nminskill, inf->nbherbs);
+	// fflush(stderr);
+
+	// Some ECheck data sets provide potion names only, without the recipe
+	// metadata this simulator needs. Never divide by a missing skill value or
+	// silently produce potions when no ingredients are configured.
+	if (nminskill <= 0 || inf->nbherbs <= 0 || !inf->herb_utids)
+		return errormsg("CUnit::onCheckMakePotion: missing or invalid recipe data for '%s' (skill %d, ingredients %d)",
+			inf->name ? inf->name : "(unnamed)", nminskill, inf->nbherbs);
+
 	int nsk = level(SK_ALCHEMY);
 
 	int nbEffetsBusybeer=min(people(),effect(EFT_BUSYBEER));
@@ -4726,11 +4847,11 @@ BOOL CUnit::onCheckProduceItem(eItem nIndex)
 	d.set(1);
 
 	CString sBuildingType("");
-	int nMinSkill = (s_items[nIndex].m_infos?s_items[nIndex].m_infos->minskill:0);
+	int nMinSkill = s_items[nIndex].m_nMinSkill;
 	eSkill nsk = s_items[nIndex].m_nSkillID;
 	if (nMinSkill==0) 
 		return _error(CANNOTMAKEITEM,(LPCSTR)s_items[nIndex].m_sName);
-	if ((int)nsk==-1) 
+	if ((int)nsk==(int)SK_NONE) 
 		return _error(CANNOTMAKEITEM,(LPCSTR)s_items[nIndex].m_sName);
 	//int nWSLevel = level(nsk);
 	BOOL bResource = TRUE;
@@ -4790,15 +4911,17 @@ BOOL CUnit::onCheckMake(int nIndex, const TUTItemInfo * tabItems, eSkill nsk, co
 	BOOL bInBuilding = FALSE;
 	BOOL bBuildingWorking = FALSE;
 	int nMinResourceLevel = 1;
-	int nMinSkill = (tabItems[nIndex].m_infos?tabItems[nIndex].m_infos->minskill:0);
+	int nMinSkill = tabItems[nIndex].m_nMinSkill;
 	if (nMinSkill == 0) 
 		return _error(CANNOTMAKEITEM,(LPCSTR)tabItems[nIndex].m_sName);
 
 	if (!isAlive())
 	{
 		nSize = m_makeOrder.m_nSize;
-		if (nSize==-1) {
-			errormsg("onCheckMake::-1 %s done for %s",(LPCSTR)tabItems[nIndex].m_sName,outputName());
+		if (nSize==VALUE_NOTSPECIFIED || nSize==-1) {
+			// VALUE_NOTSPECIFIED (-1) means 'make as many as possible'.
+			// This trace is not a production of minus one item.
+			ERTRACE("onCheckMake::unspecified %s for %s",(LPCSTR)tabItems[nIndex].m_sName,outputName());
 			nSize=1;
 		}
 		addItemInfo(tabItems[nIndex].m_nUTID, tabItems[nIndex].m_sName, UT_ITEM)->addMade(nSize,regionFrom());
@@ -4857,6 +4980,10 @@ BOOL CUnit::onCheckMake(int nIndex, const TUTItemInfo * tabItems, eSkill nsk, co
 	}
 	int nNbMaxItems = (nRatio*(10*nbqfmax+nbrp-nbqfmax)*nLevel)/nMinSkill;
 
+	fprintf(stderr, "[ITEM] %s makes %s: level=%d people=%d minskill=%d max=%d\n",
+		outputName(), (LPCSTR)tabItems[nIndex].m_sName, nLevel, nbm, nMinSkill, nNbMaxItems);
+	fflush(stderr);
+
 
 	t_cost c;
 	nSize=nNbMaxItems;
@@ -4864,9 +4991,14 @@ BOOL CUnit::onCheckMake(int nIndex, const TUTItemInfo * tabItems, eSkill nsk, co
 		nSize=min(nSize,m_makeOrder.m_nSize);
 
 	CString sLackItems("");
-	if (tabItems[nIndex].m_infos) tabItems[nIndex].m_infos->cost.copyTo(c); else c.set(0);
+	tabItems[nIndex].m_cost.copyTo(c);
 	if (!canMake(c,d,cres,nSize,sLackItems)) 
 		return _error(UNITMAKENOITEM,(LPCSTR)tabItems[nIndex].m_sName,sLackItems);
+
+	fprintf(stderr, "[ITEM] %s consumes for %d x %s: silver=%d wood=%d stone=%d iron=%d mallorn=%d laen=%d adamantium=%d\n",
+		outputName(), nSize, (LPCSTR)tabItems[nIndex].m_sName,
+		cres.silver, cres.woods, cres.stones, cres.iron, cres.mallorn, cres.laen, cres.adamantium);
+	fflush(stderr);
 	
 	//ignore if just 1 not done
 	if (nSize<nNbMaxItems && m_makeOrder.m_nSize <= 0)
@@ -4896,7 +5028,6 @@ BOOL CUnit::onCheckMakeWeapon(eWeapon nIndex)
 {
 	t_cost d;
 	d.set(1);
-	d.iron = 2;
 
 	if (nIndex==WP_ELVENBOW && !isElf())
 		return _error(ELVENBOWERR);
@@ -4910,7 +5041,6 @@ BOOL CUnit::onCheckMakeArmourItem(eArmourItem nIndex)
 
 	t_cost d;
 	d.set(1);
-	d.iron = 2;
 
 	return onCheckMake(nIndex, s_armourItems, SK_ARMOURSMITHING, EN_SMITHY,d);
 }
@@ -4994,7 +5124,8 @@ BOOL CUnit::build(const t_cost & cost, int nSize, BOOL bIsCastle, BOOL bIsShip, 
 	spendItem(IT_STONE, cost.stones*nSize);
 	spendItem(IT_IRON, cost.iron*nSize);
 	spendItem(IT_MALLORN, cost.mallorn*nSize);
-	return spendItem(IT_LAEN, cost.laen*nSize);
+	spendItem(IT_LAEN, cost.laen*nSize);
+	return spendItem(IT_ADAMANTIUM, cost.adamantium*nSize);
 }
 
 int CUnit::maxStoneForCastleBuilder(int nNbPersons, int nCastleSize)
@@ -5016,7 +5147,7 @@ int CUnit::maxStoneForCastleBuilder(int nNbPersons, int nCastleSize)
 
 int CUnit::maxWoodForShipcrafter(const t_ship * tinf, int nNbPersons, int nCurrentSize)
 {
-	if (!tinf) return 0;
+	if (!tinf || tinf->shipcraftSkill <= 0 || tinf->size <= nCurrentSize) return 0;
 	int nCoef = tinf->shipcraftSkill;
 	int nTotalSkill = level(SK_SHIPCRAFT)*nNbPersons;	
 	return min(nTotalSkill/nCoef,tinf->size-nCurrentSize);
@@ -5146,12 +5277,20 @@ BOOL CUnit::canBuild(int nSizeBefore, const t_cost & cost, t_cost & result, int 
 	sLackItems = "";
 	if (bIsCastle) return canBuildCastle(nSizeBefore, result, nSize, sLackItems);
 	if (bIsRoad) return canBuildRoad(nSizeBefore, result, nSize, sLackItems);
+	if (cost.sum() == 0)
+	{
+		// No construction cost is configured for this building type. Keep the
+		// legacy behaviour and build one size point instead of returning -1.
+		nSize = 1;
+		return TRUE;
+	}
 	if (canUseItem(IT_SILVER, cost.silver, result.silver, nCurrentSize,sItem)) nSize = positiveMin(nSize,nCurrentSize); else sLackItems+=sItem+" ";
 	if (canUseItem(IT_WOOD, cost.woods, result.woods, nCurrentSize,sItem)) nSize = positiveMin(nSize,nCurrentSize); else sLackItems+=sItem+" ";
 	if (canUseItem(IT_STONE, cost.stones, result.stones, nCurrentSize,sItem)) nSize = positiveMin(nSize,nCurrentSize); else sLackItems+=sItem+" ";
 	if (canUseItem(IT_IRON, cost.iron, result.iron, nCurrentSize,sItem)) nSize = positiveMin(nSize,nCurrentSize); else sLackItems+=sItem+" ";
 	if (canUseItem(IT_MALLORN, cost.mallorn, result.mallorn, nCurrentSize,sItem)) nSize = positiveMin(nSize,nCurrentSize); else sLackItems+=sItem+" ";
 	if (canUseItem(IT_LAEN, cost.laen, result.laen, nCurrentSize,sItem)) nSize = positiveMin(nSize,nCurrentSize); else sLackItems+=sItem+" ";
+	if (canUseItem(IT_ADAMANTIUM, cost.adamantium, result.adamantium, nCurrentSize,sItem)) nSize = positiveMin(nSize,nCurrentSize); else sLackItems+=sItem+" ";
 	if (!sLackItems.IsEmpty()) 
 		nSize=0; //lacks something
 	return (nSize!=0);
@@ -5173,6 +5312,7 @@ BOOL CUnit::canMake(const t_cost & cost, const t_cost &d, t_cost & result, int &
 			if (canUseMaxItem(IT_IRON, cost.iron, nMaxSize,d.iron, result.iron, nCurrentSize,sItem)) nSize = positiveMin(nSize,nCurrentSize);
 			if (canUseMaxItem(IT_MALLORN, cost.mallorn, nMaxSize,d.mallorn, result.mallorn, nCurrentSize,sItem)) nSize = positiveMin(nSize,nCurrentSize);
 			if (canUseMaxItem(IT_LAEN, cost.laen, nMaxSize,d.laen, result.laen, nCurrentSize,sItem)) nSize = positiveMin(nSize,nCurrentSize);
+			if (canUseMaxItem(IT_ADAMANTIUM, cost.adamantium, nMaxSize,d.adamantium, result.adamantium, nCurrentSize,sItem)) nSize = positiveMin(nSize,nCurrentSize);
 		}
 		else
 		{
@@ -5284,8 +5424,23 @@ void CUnit::checkMovesOnLand()
 void CUnit::checkGuards()
 {
 	POSITION pos = s_guards.GetHeadPosition();
-	while (pos) 
-		s_guards.GetNext(pos)->onCheckGuard();
+	while (pos)
+	{
+		CUnit *unit = s_guards.GetNext(pos);
+		CString guardOrder;
+		int guardLine = 0;
+		POSITION orderPos = unit->m_orders.GetHeadPosition();
+		while (orderPos)
+		{
+			COrder *order = unit->m_orders.GetNext(orderPos);
+			if (order->cmd() == K_GUARD) {
+				guardOrder = order->order();
+				guardLine = order->sourceLine();
+			}
+		}
+		CDiagnosticOrderScope diagnosticOrder(guardOrder, guardLine);
+		unit->onCheckGuard();
+	}
 }
 
 void CUnit::checkEntertainers()
@@ -5384,7 +5539,7 @@ void CUnit::check_regionMoney()
 	while (pos)	{
 		CUnit * u = sUnitsList.GetNext(pos);
 		u->moneyToRegion(FALSE);
-		// Réservation < argent des unités ?  prendre l'argent d'autres unités 
+		// Rï¿½servation < argent des unitï¿½s ?  prendre l'argent d'autres unitï¿½s 
 		if (u->reservedSilver() > u->money()) {
 			int i=u->reservedSilver() - u->money();
 			POSITION pos2 = sUnitsList.GetHeadPosition();
@@ -5502,15 +5657,9 @@ void CUnit::feed()
 		moneyToRegion(TRUE); // silver of the units into the silver pool
 }
 
-void CUnit::check_units() 
+void CUnit::check_units()
 {
-	CUnit *u;
-
-	POSITION pos = sUnitsList.GetHeadPosition();
-	while (pos)	{
-		u=sUnitsList.GetNext(pos);
-		u->feed();
-	}
+	// Upkeep is consumed by CRegion::SpendUpkeep(), after movement, during region save.
 }
 
 void CUnit::setCurrentOrder(const char *pOrder)
@@ -5621,6 +5770,9 @@ BOOL CUnit::cr_retrieveBasicInfos()
 	if (cr().geti(m_cr_unit,CR_HERO,nHeroStatus) && nHeroStatus==1) m_bHeroes=TRUE;
 	if (!m_bInitialGuard && cr().geti(m_cr_unit,CR_GUARDED,nGuardingStatus) && nGuardingStatus==1) setInitialGuarding();
 
+	if (!IsTemp())
+		SetAliveStatus(ALIVE_USER_UNIT);
+
 	return (m_pFaction!=NULL);
 }
 
@@ -5700,7 +5852,7 @@ BOOL CUnit::checkMen()
 			return _error(UNITGIVEUNITRACE);
 	}
 
-	if (!IsTemp() && !isAlive()) // unité ou Untot/illusion étrangères: omettre, parce que son besoin en argent ne compte pas
+	if (!IsTemp() && !isAlive()) // unitï¿½ ou Untot/illusion ï¿½trangï¿½res: omettre, parce que son besoin en argent ne compte pas
 	{
 		if (!retrieveFaction())
 		{
@@ -5779,7 +5931,7 @@ BOOL CUnit::canDoLongOrder(K_Order nCurrentCmd, const CString & sCurrentOrder) {
 		}
 		if ((i==K_FOLLOW  || nCurrentCmd==K_FOLLOW) && (i!=nCurrentCmd))
 			return TRUE;
-		return _warning(UNITALREADYHASLONGORDERS, 1, 0, longOrder());
+		return _warning(UNITALREADYHASLONGORDERS, 1, outputName(), 0, longOrder());
 	}
 	return setLongOrder(sCurrentOrder);
 }
@@ -5823,7 +5975,7 @@ int CUnit::order_nextUnitID(int type, CUnit **cmdUnit) {
 			break;
 	}
 
-	if (type==42) {	//Seulement essai, si une unité vient, parce que c'est une erreur
+	if (type==42) {	//Seulement essai, si une unitï¿½ vient, parce que c'est une erreur
 		if (i)
 			return 42;
 		return GETAUNIT_FAILURE;
@@ -5879,7 +6031,7 @@ BOOL CUnit::onProcess_order_give(const char *s, BOOL bAutomatic)
 		return onGiveAll(receiver_unit,bAutomatic); // DONNER xx TOUT
 
 	if (!(*s))
-		return _error(GIVEWHAT);
+		return _error(GIVEWHAT,s);
 
 	if (n==0)
 		return FALSE;
@@ -5909,7 +6061,7 @@ BOOL CUnit::onProcess_order_give(const char *s, BOOL bAutomatic)
 		nType = UT_ITEM;
 
 	if (i==UTTYPE_UNKNOWN)
-		return _error(GIVEWHAT);
+		return _error(GIVEWHAT,s);
 
 	return onGive(i,s,nType,n,receiver_unit,bAutomatic,FALSE,FALSE);
 }
@@ -6127,6 +6279,7 @@ BOOL CUnit::ProcessAnOrder(COrder *pOrder, K_Order k_until)
 	pOrder->setProcessed(); // marked as processed
 
 	m_sCurrentOrder = pOrder->order();
+	CDiagnosticOrderScope diagnosticOrder(m_sCurrentOrder, pOrder->sourceLine());
 	m_nCurrentCmd = pOrder->cmd();
 	BOOL bAutomatic = (m_sCurrentOrder.GetAt(0)=='@');
 	if (isLongOrder(m_nCurrentCmd) && !canDoLongOrder(m_nCurrentCmd,m_sCurrentOrder))
@@ -6181,7 +6334,7 @@ BOOL CUnit::AddOrderBySequence(const char *pOrder, K_Order cmd)
 		case K_GUARD:
 		case K_PROMOTION:
 			//if (isLongOrder(cmd)) setLongOrder(pOrder);
-		return m_orders.insert(pOrder, cmd); break;
+		return m_orders.insert(pOrder, cmd, sDiagnosticLine); break;
 		default: return FALSE;
 	}
 	return FALSE;
@@ -6545,8 +6698,24 @@ BOOL CUnit::save()
 			return FALSE;
 		if (isUnknownUnit()) 
 			return FALSE;
-		m_nID = newTempID(regionTo(), "unit", m_sShortName);
-		m_cr_unit = regionTo()->cr_addNewUnit(m_nID, NULL);
+		CRegion *pSaveRegion = regionTo();
+		if (!pSaveRegion)
+			pSaveRegion = regionFrom();
+		if (pSaveRegion && pSaveRegion!=regionFrom())
+		{
+			CRegion *pPreviousRegion=regionFrom();
+			if (pPreviousRegion)
+				pPreviousRegion->RemoveUnit(this);
+			pSaveRegion->AddUnit(this,TRUE);
+			pSaveRegion->AddNbPersons(nbMen,TRUE);
+		}
+		m_nID = newTempID(pSaveRegion, "unit", m_sShortName);
+		block *pMotherUnit = NULL;
+		if (m_pRecruiter)
+			pMotherUnit = m_pRecruiter->cr_unit();
+		else if (m_pMenGiver)
+			pMotherUnit = m_pMenGiver->cr_unit();
+		m_cr_unit = pSaveRegion->cr_addNewUnit(m_nID, pMotherUnit);
 		m_bCombatStatusChanged = TRUE;
 	}
 
@@ -6823,7 +6992,7 @@ BOOL CUnit::save()
 			}
 			cr().setints(m_cr_talents,sSkillname,nns,3);
 		}
-	}	
+	}
 
 	// reset commands
 	block * bcmd = cr().cmds(m_cr_unit);
@@ -6901,7 +7070,12 @@ BOOL CUnit::save()
 	}
 
 	// new guards
-	if (m_bGuarding && !m_bInitialGuard) cr().seti(m_cr_unit,CR_GUARDED,1); 
+	if (m_bGuarding && !m_bInitialGuard) cr().seti(m_cr_unit,CR_GUARDED,1);
+
+	if (m_nStarvingStatus==1)
+		cr().seti(m_cr_unit,CR_STARVINGSTATUS,1);
+	else
+		cr().onSave_removeEntry(m_cr_unit,CR_STARVINGSTATUS);
 
 	if (changedRegion())
 	{
@@ -6972,56 +7146,84 @@ void CUnit::checkings()
 
 	s_bCheckings = TRUE;
 
+	// fprintf(stderr, "[CHK] before_checkings\n"); fflush(stderr);
 	before_checkings();
 
+	// fprintf(stderr, "[CHK] checkAttackers\n"); fflush(stderr);
 	checkAttackers();
 
 	//checkGivers();
+	// fprintf(stderr, "[CHK] checkControlGivers\n"); fflush(stderr);
 	checkControlGivers();
+	// fprintf(stderr, "[CHK] sShipsList.resolveOwners\n"); fflush(stderr);
 	sShipsList.resolveOwners();
 
 	//checkPotentialAddedWeights();
+	// fprintf(stderr, "[CHK] checkMovers(TRUE)\n"); fflush(stderr);
 	checkMovers(TRUE);
 
+	// fprintf(stderr, "[CHK] remindMakers\n"); fflush(stderr);
 	remindMakers();
 
+	// fprintf(stderr, "[CHK] checkRecruited\n"); fflush(stderr);
 	checkRecruited();
 
+	// fprintf(stderr, "[CHK] checkTeachers\n"); fflush(stderr);
 	checkTeachers();
+	// fprintf(stderr, "[CHK] checkLearners\n"); fflush(stderr);
 	checkLearners();
 
+	// fprintf(stderr, "[CHK] sBuildingsList.resolveOwners\n"); fflush(stderr);
 	sBuildingsList.resolveOwners();
 
+	// fprintf(stderr, "[CHK] spendCosts\n"); fflush(stderr);
 	spendCosts();
 
+	// fprintf(stderr, "[CHK] checkCosts\n"); fflush(stderr);
 	checkCosts();
 	
+	// fprintf(stderr, "[CHK] checkTaxers\n"); fflush(stderr);
 	checkTaxers();
+	// fprintf(stderr, "[CHK] checkEntertainers\n"); fflush(stderr);
 	checkEntertainers();
+	// fprintf(stderr, "[CHK] checkTraders\n"); fflush(stderr);
 	checkTraders();
+	// fprintf(stderr, "[CHK] checkWorkers\n"); fflush(stderr);
 	checkWorkers();
 
+	// fprintf(stderr, "[CHK] checkMakers\n"); fflush(stderr);
 	checkMakers();
 
 	//checkMovesOnLand();
 	
+	// fprintf(stderr, "[CHK] checkTransported\n"); fflush(stderr);
 	checkTransported();
+	// fprintf(stderr, "[CHK] checkCarriers\n"); fflush(stderr);
 	checkCarriers();
+	// fprintf(stderr, "[CHK] checkHeroes\n"); fflush(stderr);
 	checkHeroes();
 
+	// fprintf(stderr, "[CHK] check_money(TRUE)\n"); fflush(stderr);
 	check_money(TRUE);
 
+	// fprintf(stderr, "[CHK] checkPotentialReceivers\n"); fflush(stderr);
 	checkPotentialReceivers();
 
 	// after move
+	// fprintf(stderr, "[CHK] checkMovers(FALSE)\n"); fflush(stderr);
 	checkMovers(FALSE);
 
+	// fprintf(stderr, "[CHK] checkGuards\n"); fflush(stderr);
 	checkGuards();
 
+	// fprintf(stderr, "[CHK] sShipsList.checkings\n"); fflush(stderr);
 	sShipsList.checkings();
+	// fprintf(stderr, "[CHK] sBuildingsList.checkings\n"); fflush(stderr);
 	sBuildingsList.checkings();
 
+	// fprintf(stderr, "[CHK] check_money(FALSE)\n"); fflush(stderr);
 	check_money(FALSE);	
+	// fprintf(stderr, "[CHK] check_units\n"); fflush(stderr);
 	check_units();
 
 	sRegionsList.onCheckAll();
@@ -7097,7 +7299,7 @@ BOOL CUnit::OnCastOrder(t_spell *sp, int reallycast, int level, int x_region, in
 				if (itemKind(sItem, nNeededItemID, nNeededItemUTID))
 					nbHaving = nbElements(nNeededItemID,sItem,nNeededItemUTID);
 				if (nbHaving < nb)
-					bOK = _error(UNITCASTNEEDITEM,sp->name,nb-nbHaving,sItem);
+					bOK = _error(UNITCASTNEEDITEM,sp->name,nb-nbHaving,(LPCSTR)sItem);
 			}
 			p = strtok_s(NULL,seps,&nexttoken);
 		}

@@ -103,6 +103,8 @@ int CShip::finalDamagePrct() const
 
 BOOL CShip::fullyBuilt(int & nFinalSize, int & nMaxSize) 
 {
+	if (!m_pInfos)
+		return FALSE;
 	nMaxSize = m_pInfos->size;
 	nFinalSize = currentSize();
 	if (!m_bDamaged && (m_nInitialSize < m_pInfos->size))

@@ -95,6 +95,7 @@ BOOL CCRFileScanOrders::nextCmd()
 	if (!m_unitInfos.m_cmdpos) 
 		return nextUnit();
 	m_unitInfos.m_sCurrentCmd = m_unitInfos.m_sCmds.GetNext(m_unitInfos.m_cmdpos);
+	m_unitInfos.m_nCurrentCmdLine = m_unitInfos.m_cmdLines.GetNext(m_unitInfos.m_cmdLinePos);
 	return cmdToBuffer();
 }
 
@@ -111,6 +112,8 @@ BOOL CCRFileScanOrders::process()
 	// Find the first player, and afterwards process up to the last player
 	while (!eof()) {
 		const char * pBuf=buffer();	// current order line
+		// fprintf(stderr, "[SCAN] %s\n", pBuf);
+		// fflush(stderr);
 		switch (igetparam(pBuf)) {
 
 			case P_REGION: 
@@ -341,6 +344,8 @@ BOOL CCRFileScanOrders::unitToBuffer(block *pUnit)
 	m_unitInfos.m_sCurrentCmd = "";
 	m_unitInfos.m_cmdpos = NULL;
 	m_unitInfos.m_sCmds.RemoveAll();
+	m_unitInfos.m_cmdLines.RemoveAll();
+	m_unitInfos.m_nCurrentCmdLine = 0;
 	//CString sUnitInfo(itob(pUnit->ids[0]));
 	// does not work (old infos in m_unitInfos)
 	//sUnitInfo.Format("%s (%s)",(LPCSTR)m_unitInfos.m_sName,(LPCSTR)m_unitInfos.m_sID);	
@@ -350,8 +355,10 @@ BOOL CCRFileScanOrders::unitToBuffer(block *pUnit)
 		entry * e = pCmd->entries;
 		while (e) {
 			CString s = e->data.cp;
-			if (isValidOrder(s))
+			if (isValidOrder(s)) {
 				m_unitInfos.m_sCmds.AddTail(s);
+				m_unitInfos.m_cmdLines.AddTail(e->source_line);
+			}
 			e = e->next;
 		}
 	}
@@ -368,10 +375,13 @@ BOOL CCRFileScanOrders::unitToBuffer(block *pUnit)
 	{
 		m_unitInfos.m_bConfirmedOrders=FALSE;
 		m_unitInfos.m_sCmds.AddTail("// "); // to treat empty order confirmed unit
+		m_unitInfos.m_cmdLines.AddTail(0);
 	}	
 
 	m_unitInfos.m_cmdpos = m_unitInfos.m_sCmds.GetHeadPosition();
+	m_unitInfos.m_cmdLinePos = m_unitInfos.m_cmdLines.GetHeadPosition();
 	m_unitInfos.m_sCurrentCmd = m_unitInfos.m_sCmds.GetNext(m_unitInfos.m_cmdpos);
+	m_unitInfos.m_nCurrentCmdLine = m_unitInfos.m_cmdLines.GetNext(m_unitInfos.m_cmdLinePos);
 
 	CString sBuffer;
 	CString sSuffix("");

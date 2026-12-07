@@ -1,0 +1,59 @@
+ECheck (Version %s %s.%s.%sb%s %s, 1), order file checker for Eressea - freeware!
+
+command line: -l -C -w6 -f C:\Users\cyril\AppData\Local\Temp\opencode\crtest\test.cr -H .\eressea.crh -P . -i . 
+
+Processing file 'C:\Users\cyril\AppData\Local\Temp\opencode\crtest\test.cr'.
+
+================================
+
+Regions after orders:
+--------------------------------------------------------------------------------------------------
+     region     |   coords  |  men  | tax     [max] | entertain max |   pool  | g | produced items
+--------------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------
+Total:                              | 0             | 0             |     0
+
+
+================================
+
+EXTENDED buildings after orders:
+-----------------------------------------------------------------
+     region              | type       | id    | made | final size
+-----------------------------------------------------------------
+
+
+ALL buildings after orders:
+----------------------------------------------------------------------
+     region              | type       | id    | size | our men [other]
+----------------------------------------------------------------------
+
+================================
+
+EXTENDED ships after orders:
+---------------------------------------------------------------------------------
+   SRC region            | type       | name                      | built  | size
+---------------------------------------------------------------------------------
+
+ALL ships after orders:
+-----------------------------------------------------------------------------------------
+ SRC region              | type       | name                      | damage | TGT region  
+-----------------------------------------------------------------------------------------
+
+================================
+
+Factions:
+-------------------------------------------------------------------
+   name                    | race       | nbmen        |   nbheroes
+-------------------------------------------------------------------
+===================================================================
+                           | Mensch     |    1         |   x
+-------------------------------------------------------------------
+Total:                                  | 1            |    0
+
+output\test_2-result.cr saved.
+
+Orders have been read for 0 factions and 0 units.
+
+Please check if you have sent in your orders properly.
+Keep in mind that orders must not be sent as HTML, word-documents
+or attachments.

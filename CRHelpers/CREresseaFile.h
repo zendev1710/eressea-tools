@@ -23,6 +23,7 @@ public:
 	virtual BOOL process() = 0;
 
 	virtual BOOL nextEntry() = 0;
+	virtual int sourceLine() const { return 0; }
 
 	virtual BOOL checkHeader() { return TRUE;}
 	virtual BOOL toSave() const { return FALSE; }
